@@ -9,6 +9,7 @@ export const KEYS = {
   myName: "nchasan.myName", // D7: 명단 첫 줄 (다음 정산에 미리 채움)
   draft: "nchasan.draft", // 진행 중인 정산
   rounding: "nchasan.rounding", // D10: 지난번에 고른 끝전 기준
+  created: "nchasan.created", // S6: 만든 정산 목록 (링크 주소 + 수정 키)
 } as const;
 
 export const MAX_MEMBERS = 30; // D6 [가정]
@@ -26,7 +27,34 @@ export type Draft = {
   members: string[]; // members[0] = 정산을 적는 사람(내 이름)
   rounds: Round[];
   rounding: Rounding | null; // D10: 고르기 전에는 null
+  link?: { slug: string; snapshot: string }; // S6: 링크를 만든 뒤. snapshot = 그때의 내용
 };
+
+/** 만든 정산 1건 (휴대폰에만 저장, D3). 수정 키는 S10·S11에서 쓴다. */
+export type CreatedSettlement = {
+  slug: string;
+  editKey: string;
+  title: string;
+  createdAt: string;
+};
+
+/** 링크에 저장되는 내용만 뽑는다. 링크를 만든 뒤 바뀌었는지 비교할 때 쓴다. */
+export function draftSnapshot(d: Draft) {
+  return JSON.stringify({ t: d.title, m: d.members, r: d.rounds, k: d.rounding });
+}
+
+export function addCreated(item: CreatedSettlement) {
+  let list: CreatedSettlement[] = [];
+  try {
+    list = JSON.parse(window.localStorage.getItem(KEYS.created) ?? "[]");
+  } catch {}
+  writeString(KEYS.created, JSON.stringify([item, ...list]));
+}
+
+export function getDeviceId() {
+  ensureDeviceId();
+  return window.localStorage.getItem(KEYS.deviceId)!;
+}
 
 const CHANGE_EVENT = "nchasan:storage";
 

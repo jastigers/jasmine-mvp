@@ -2,7 +2,8 @@
 
 // S1. 정산을 시작하고 명단을 적는다
 // S2. 차수를 결제할 때마다 금액과 참석자를 남긴다
-// S5. 끝전 기준을 고르고 보낼 금액을 확인한다 (docs/slices.md)
+// S5. 끝전 기준을 고르고 보낼 금액을 확인한다
+// S6. 정산 링크를 만든다 (docs/slices.md)
 // 서버·DB 없음: 모든 내용은 이 휴대폰에만 저장된다 (decisions.md D3)
 
 import { useEffect, useState } from "react";
@@ -19,6 +20,7 @@ import {
 } from "../_lib/localStore";
 import Rounds from "./Rounds";
 import RoundingPreview from "./Rounding";
+import CreateLink from "./CreateLink";
 
 const DUPLICATE_MSG = "이미 있는 이름이에요. 김민수B처럼 구별해 주세요";
 
@@ -64,6 +66,7 @@ export default function SettlementStart() {
       <MemberForm draft={draft} />
       <Rounds draft={draft} />
       <RoundingPreview draft={draft} />
+      <CreateLink draft={draft} />
       <button
         className="self-start text-sm text-gray-500 underline"
         onClick={() => {
