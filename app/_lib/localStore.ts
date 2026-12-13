@@ -10,10 +10,19 @@ export const KEYS = {
 } as const;
 
 export const MAX_MEMBERS = 30; // D6 [가정]
+export const MAX_ROUNDS = 10; // D6 [가정]
+export const MAX_AMOUNT = 10_000_000; // D8 [가정]
+
+export type Round = {
+  amount: number; // 1원 단위 정수
+  memo: string; // 가게 이름 (선택)
+  attendees: string[]; // 그 차수 참석자 이름
+};
 
 export type Draft = {
   title: string;
   members: string[]; // members[0] = 정산을 적는 사람(내 이름)
+  rounds: Round[];
 };
 
 const CHANGE_EVENT = "nchasan:storage";
@@ -46,7 +55,9 @@ export function parseDraft(raw: string | null | undefined): Draft | null {
   if (!raw) return null;
   try {
     const d = JSON.parse(raw);
-    if (typeof d?.title === "string" && Array.isArray(d?.members)) return d;
+    if (typeof d?.title === "string" && Array.isArray(d?.members)) {
+      return { ...d, rounds: Array.isArray(d.rounds) ? d.rounds : [] };
+    }
   } catch {}
   return null;
 }

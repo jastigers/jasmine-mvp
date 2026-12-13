@@ -1,6 +1,7 @@
 "use client";
 
-// S1. 정산을 시작하고 명단을 적는다 (docs/slices.md)
+// S1. 정산을 시작하고 명단을 적는다
+// S2. 차수를 결제할 때마다 금액과 참석자를 남긴다 (docs/slices.md)
 // 서버·DB 없음: 모든 내용은 이 휴대폰에만 저장된다 (decisions.md D3)
 
 import { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ import {
   writeString,
   type Draft,
 } from "../_lib/localStore";
+import Rounds from "./Rounds";
 
 const DUPLICATE_MSG = "이미 있는 이름이에요. 김민수B처럼 구별해 주세요";
 
@@ -37,15 +39,32 @@ export default function SettlementStart() {
     return (
       <button
         className="rounded bg-blue-600 px-4 py-3 text-white"
-        onClick={() => saveDraft({ title: "", members: [savedMyName ?? ""] })}
+        onClick={() =>
+          saveDraft({ title: "", members: [savedMyName ?? ""], rounds: [] })
+        }
       >
         새 정산 시작
       </button>
     );
   }
 
-  // 상태 ②–④: 명단 적기
-  return <MemberForm draft={draft} />;
+  // S1 명단 적기 + S2 차수
+  return (
+    <div className="flex flex-col gap-8">
+      <MemberForm draft={draft} />
+      <Rounds draft={draft} />
+      <button
+        className="self-start text-sm text-gray-500 underline"
+        onClick={() => {
+          if (confirm("적은 명단과 차수를 지우고 처음으로 돌아갈까요?")) {
+            saveDraft(null);
+          }
+        }}
+      >
+        이 정산 그만두기
+      </button>
+    </div>
+  );
 }
 
 function MemberForm({ draft }: { draft: Draft }) {
@@ -66,7 +85,12 @@ function MemberForm({ draft }: { draft: Draft }) {
       return;
     }
     setError("");
-    saveDraft({ ...draft, members: [value, ...others] });
+    // 차수 참석자에 적힌 내 이름도 함께 바꾼다
+    const rounds = draft.rounds.map((r) => ({
+      ...r,
+      attendees: r.attendees.map((a) => (a === myName ? value : a)),
+    }));
+    saveDraft({ ...draft, members: [value, ...others], rounds });
     writeString(KEYS.myName, name || null);
   }
 
@@ -88,9 +112,16 @@ function MemberForm({ draft }: { draft: Draft }) {
 
   function removeMember(index: number) {
     setError("");
+    const name = draft.members[index];
+    // 명단에서 뺀 사람은 차수 참석자에서도 뺀다
+    const rounds = draft.rounds.map((r) => ({
+      ...r,
+      attendees: r.attendees.filter((a) => a !== name),
+    }));
     saveDraft({
       ...draft,
       members: draft.members.filter((_, i) => i !== index),
+      rounds,
     });
   }
 
@@ -172,15 +203,6 @@ function MemberForm({ draft }: { draft: Draft }) {
           ))}
         </ul>
       </div>
-
-      <button
-        className="self-start text-sm text-gray-500 underline"
-        onClick={() => {
-          if (confirm("적은 명단을 지우고 처음으로 돌아갈까요?")) saveDraft(null);
-        }}
-      >
-        이 정산 그만두기
-      </button>
     </div>
   );
 }
