@@ -2,11 +2,13 @@
 // 서버로 보내지 않는다.
 
 import { useSyncExternalStore } from "react";
+import type { Rounding } from "./settle";
 
 export const KEYS = {
   deviceId: "nchasan.deviceId", // D4: 같은 결제 담당자가 다시 썼는지 볼 무작위 값
   myName: "nchasan.myName", // D7: 명단 첫 줄 (다음 정산에 미리 채움)
   draft: "nchasan.draft", // 진행 중인 정산
+  rounding: "nchasan.rounding", // D10: 지난번에 고른 끝전 기준
 } as const;
 
 export const MAX_MEMBERS = 30; // D6 [가정]
@@ -23,6 +25,7 @@ export type Draft = {
   title: string;
   members: string[]; // members[0] = 정산을 적는 사람(내 이름)
   rounds: Round[];
+  rounding: Rounding | null; // D10: 고르기 전에는 null
 };
 
 const CHANGE_EVENT = "nchasan:storage";
@@ -56,10 +59,18 @@ export function parseDraft(raw: string | null | undefined): Draft | null {
   try {
     const d = JSON.parse(raw);
     if (typeof d?.title === "string" && Array.isArray(d?.members)) {
-      return { ...d, rounds: Array.isArray(d.rounds) ? d.rounds : [] };
+      return {
+        ...d,
+        rounds: Array.isArray(d.rounds) ? d.rounds : [],
+        rounding: parseRounding(d.rounding),
+      };
     }
   } catch {}
   return null;
+}
+
+export function parseRounding(v: unknown): Rounding | null {
+  return v === "up" || v === "down" ? v : null;
 }
 
 export function saveDraft(draft: Draft | null) {

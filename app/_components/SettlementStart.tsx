@@ -1,7 +1,8 @@
 "use client";
 
 // S1. 정산을 시작하고 명단을 적는다
-// S2. 차수를 결제할 때마다 금액과 참석자를 남긴다 (docs/slices.md)
+// S2. 차수를 결제할 때마다 금액과 참석자를 남긴다
+// S5. 끝전 기준을 고르고 보낼 금액을 확인한다 (docs/slices.md)
 // 서버·DB 없음: 모든 내용은 이 휴대폰에만 저장된다 (decisions.md D3)
 
 import { useEffect, useState } from "react";
@@ -10,18 +11,21 @@ import {
   MAX_MEMBERS,
   ensureDeviceId,
   parseDraft,
+  parseRounding,
   saveDraft,
   useStoredString,
   writeString,
   type Draft,
 } from "../_lib/localStore";
 import Rounds from "./Rounds";
+import RoundingPreview from "./Rounding";
 
 const DUPLICATE_MSG = "이미 있는 이름이에요. 김민수B처럼 구별해 주세요";
 
 export default function SettlementStart() {
   const rawDraft = useStoredString(KEYS.draft);
   const savedMyName = useStoredString(KEYS.myName);
+  const savedRounding = useStoredString(KEYS.rounding);
 
   useEffect(() => {
     ensureDeviceId();
@@ -40,7 +44,13 @@ export default function SettlementStart() {
       <button
         className="rounded bg-blue-600 px-4 py-3 text-white"
         onClick={() =>
-          saveDraft({ title: "", members: [savedMyName ?? ""], rounds: [] })
+          saveDraft({
+            title: "",
+            members: [savedMyName ?? ""],
+            rounds: [],
+            // 지난번에 고른 끝전 기준을 미리 골라 둔다 (D10)
+            rounding: parseRounding(savedRounding),
+          })
         }
       >
         새 정산 시작
@@ -53,6 +63,7 @@ export default function SettlementStart() {
     <div className="flex flex-col gap-8">
       <MemberForm draft={draft} />
       <Rounds draft={draft} />
+      <RoundingPreview draft={draft} />
       <button
         className="self-start text-sm text-gray-500 underline"
         onClick={() => {
