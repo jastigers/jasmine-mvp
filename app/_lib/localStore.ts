@@ -1,0 +1,63 @@
+// 휴대폰(브라우저)에만 저장하는 값들 (docs/decisions.md D3)
+// 서버로 보내지 않는다.
+
+import { useSyncExternalStore } from "react";
+
+export const KEYS = {
+  deviceId: "nchasan.deviceId", // D4: 같은 결제 담당자가 다시 썼는지 볼 무작위 값
+  myName: "nchasan.myName", // D7: 명단 첫 줄 (다음 정산에 미리 채움)
+  draft: "nchasan.draft", // 진행 중인 정산
+} as const;
+
+export const MAX_MEMBERS = 30; // D6 [가정]
+
+export type Draft = {
+  title: string;
+  members: string[]; // members[0] = 정산을 적는 사람(내 이름)
+};
+
+const CHANGE_EVENT = "nchasan:storage";
+
+function subscribe(callback: () => void) {
+  window.addEventListener("storage", callback); // 다른 탭에서 바뀐 경우
+  window.addEventListener(CHANGE_EVENT, callback); // 이 탭에서 바뀐 경우
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(CHANGE_EVENT, callback);
+  };
+}
+
+/** 저장된 글자 그대로를 읽는다. 서버에서 그릴 때는 undefined (아직 모름). */
+export function useStoredString(key: string): string | null | undefined {
+  return useSyncExternalStore(
+    subscribe,
+    () => window.localStorage.getItem(key),
+    () => undefined,
+  );
+}
+
+export function writeString(key: string, value: string | null) {
+  if (value === null) window.localStorage.removeItem(key);
+  else window.localStorage.setItem(key, value);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+export function parseDraft(raw: string | null | undefined): Draft | null {
+  if (!raw) return null;
+  try {
+    const d = JSON.parse(raw);
+    if (typeof d?.title === "string" && Array.isArray(d?.members)) return d;
+  } catch {}
+  return null;
+}
+
+export function saveDraft(draft: Draft | null) {
+  writeString(KEYS.draft, draft ? JSON.stringify(draft) : null);
+}
+
+/** 기기 ID가 없으면 한 번 만든다. */
+export function ensureDeviceId() {
+  if (!window.localStorage.getItem(KEYS.deviceId)) {
+    writeString(KEYS.deviceId, crypto.randomUUID());
+  }
+}

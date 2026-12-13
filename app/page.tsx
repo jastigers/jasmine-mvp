@@ -1,9 +1,10 @@
+import SettlementStart from "./_components/SettlementStart";
+
 export default function Home() {
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <h1 className="text-center text-3xl font-semibold tracking-tight">
-        나만의 MVP, 여기서 시작해요
-      </h1>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 p-6">
+      <h1 className="text-xl font-semibold">N차 정산</h1>
+      <SettlementStart />
     </main>
   );
 }
