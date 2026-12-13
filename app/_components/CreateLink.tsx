@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { createSettlement } from "../_actions/createSettlement";
+import ShareMessage from "./ShareMessage";
 import {
   addCreated,
   draftSnapshot,
@@ -26,17 +27,20 @@ export default function CreateLink({ draft }: { draft: Draft }) {
     const url = `${window.location.origin}/s/${draft.link.slug}`;
     const changed = draft.link.snapshot !== draftSnapshot(draft);
     return (
-      <section className="flex flex-col gap-2 rounded border border-blue-600 p-4">
-        <h2 className="font-semibold">링크를 만들었어요</h2>
-        <a className="break-all text-blue-500 underline" href={url}>
-          {url}
-        </a>
-        {changed && (
-          <p className="text-sm text-amber-600">
-            링크를 만든 뒤 바뀐 내용은 아직 링크에 반영되지 않아요
-          </p>
-        )}
-      </section>
+      <>
+        <section className="flex flex-col gap-2 rounded border border-blue-600 p-4">
+          <h2 className="font-semibold">링크를 만들었어요</h2>
+          <a className="break-all text-blue-500 underline" href={url}>
+            {url}
+          </a>
+          {changed && (
+            <p className="text-sm text-amber-600">
+              링크를 만든 뒤 바뀐 내용은 아직 링크에 반영되지 않아요
+            </p>
+          )}
+        </section>
+        <ShareMessage slug={draft.link.slug} snapshot={draft.link.snapshot} url={url} />
+      </>
     );
   }
 

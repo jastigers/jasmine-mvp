@@ -10,6 +10,7 @@ export const KEYS = {
   draft: "nchasan.draft", // 진행 중인 정산
   rounding: "nchasan.rounding", // D10: 지난번에 고른 끝전 기준
   created: "nchasan.created", // S6: 만든 정산 목록 (링크 주소 + 수정 키)
+  accounts: "nchasan.accounts", // S7·D11: 결제자 이름별 받을 계좌 (서버로 보내지 않음)
 } as const;
 
 export const MAX_MEMBERS = 30; // D6 [가정]
@@ -41,6 +42,21 @@ export type CreatedSettlement = {
 /** 링크에 저장되는 내용만 뽑는다. 링크를 만든 뒤 바뀌었는지 비교할 때 쓴다. */
 export function draftSnapshot(d: Draft) {
   return JSON.stringify({ t: d.title, m: d.members, r: d.rounds, k: d.rounding });
+}
+
+/** 링크를 만들 때의 내용을 되살린다 (대화방 글을 링크와 똑같이 만들려고) */
+export function readSnapshot(snapshot: string): Pick<Draft, "title" | "members" | "rounds" | "rounding"> {
+  const s = JSON.parse(snapshot);
+  return { title: s.t, members: s.m, rounds: s.r, rounding: s.k };
+}
+
+export function parseAccounts(raw: string | null | undefined): Record<string, string> {
+  try {
+    const v = JSON.parse(raw ?? "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
 }
 
 export function addCreated(item: CreatedSettlement) {
