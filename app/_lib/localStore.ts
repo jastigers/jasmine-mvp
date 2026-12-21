@@ -24,6 +24,7 @@ export type Round = {
 };
 
 export type Draft = {
+  date?: string; // 모임 날짜 "2026-12-12". 이 휴대폰에만 둔다 (서버에는 저장하지 않음) [가정]
   title: string;
   members: string[]; // members[0] = 정산을 적는 사람(내 이름)
   rounds: Round[];
@@ -37,7 +38,19 @@ export type CreatedSettlement = {
   editKey: string;
   title: string;
   createdAt: string;
+  date?: string; // 모임 날짜 (지난 기록에 보여 줌)
+  roundCount?: number;
+  memberCount?: number;
 };
+
+export function parseCreated(raw: string | null | undefined): CreatedSettlement[] {
+  try {
+    const v = JSON.parse(raw ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x?.slug === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 /** 링크에 저장되는 내용만 뽑는다. 링크를 만든 뒤 바뀌었는지 비교할 때 쓴다. */
 export function draftSnapshot(d: Draft) {
