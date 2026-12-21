@@ -1,12 +1,13 @@
 "use client";
 
 // S1. 정산을 시작하고 명단을 적는다 (Figma 흐름 v2 · C 모임 시작)
-// 날짜, 제목, 사람 이름만 적는다. 첫 번째 이름이 "나"(정산을 적는 사람, 결제자)다.
-// 진행 중인 모임을 고칠 때도 같은 창을 쓴다 (mode="edit").
+// 날짜, 제목, 카드 색, 사람 이름을 적는다. 첫 번째 이름이 "나"(정산을 적는 사람, 결제자)다.
+// 메인 카드를 누르면 같은 창으로 고치고, 정산을 통째로 지울 수도 있다.
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CARD_COLORS, COLOR_KEYS, type CardColor } from "../_lib/colors";
 import { defaultTitle, todayIso } from "../_lib/format";
 import {
   KEYS,
@@ -38,7 +39,7 @@ export default function StartSheet({
       open={open}
       onClose={onClose}
       label={draft ? "01  EDIT" : "01  NEW"}
-      title={draft ? "모임 고치기" : "모임 시작"}
+      title={draft ? "모임 정보" : "모임 시작"}
     >
       {/* 열 때마다 처음 값으로 다시 채운다 */}
       {open && (
@@ -66,6 +67,7 @@ function StartForm({
 }) {
   const [date, setDate] = useState(draft?.date ?? todayIso());
   const [title, setTitle] = useState(draft?.title ?? "");
+  const [color, setColor] = useState<CardColor>(draft?.color ?? "plum");
   const [members, setMembers] = useState<string[]>(
     draft ? draft.members : savedMyName?.trim() ? [savedMyName.trim()] : [],
   );
@@ -108,11 +110,12 @@ function StartForm({
         ...r,
         attendees: r.attendees.filter((a) => list.includes(a)),
       }));
-      saveDraft({ ...draft, date, title: finalTitle, members: list, rounds });
+      saveDraft({ ...draft, date, title: finalTitle, color, members: list, rounds });
     } else {
       saveDraft({
         date,
         title: finalTitle,
+        color,
         members: list,
         rounds: [],
         rounding: parseRounding(savedRounding), // 지난번 끝전 기준 (D10)
@@ -142,6 +145,25 @@ function StartForm({
           maxLength={50}
           onChange={(e) => setTitle(e.target.value)}
         />
+      </Field>
+
+      <Field label="카드 색">
+        <div className="flex gap-2.5" role="radiogroup" aria-label="카드 색">
+          {COLOR_KEYS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={color === k}
+              aria-label={CARD_COLORS[k].name}
+              onClick={() => setColor(k)}
+              className={`size-10 rounded-full ring-offset-2 ring-offset-card ${
+                color === k ? "ring-2 ring-foreground" : ""
+              }`}
+              style={{ background: CARD_COLORS[k].bg }}
+            />
+          ))}
+        </div>
       </Field>
 
       <form
@@ -194,6 +216,19 @@ function StartForm({
       <Button className={bigButton} onClick={save}>
         {draft ? "저장" : "시작하기"}
       </Button>
+      {draft && (
+        <button
+          className="self-center text-sm text-destructive underline underline-offset-4"
+          onClick={() => {
+            if (confirm("이 모임과 적은 정산을 모두 지울까요? 되돌릴 수 없어요.")) {
+              saveDraft(null);
+              onDone();
+            }
+          }}
+        >
+          이 정산 지우기
+        </button>
+      )}
     </div>
   );
 }

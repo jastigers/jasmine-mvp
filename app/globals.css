@@ -35,9 +35,9 @@
   --color-panel-line: var(--panel-line);
 
   /* 글꼴: Google Fonts CDN (app/layout.tsx의 <link>) */
-  --font-sans: "Noto Sans KR", system-ui, sans-serif;
-  --font-heading: "Noto Sans KR", system-ui, sans-serif;
-  --font-mono: "Anonymous Pro", ui-monospace, monospace; /* 숫자: 금액·차수 번호 */
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-heading: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace; /* 숫자·작은 라벨: 금액, (01) */
 
   /* 글자 크기: 12 · 14 · 16 · 20 · 28 · 40, 숫자 32 */
   --text-xs: 0.75rem;
@@ -66,33 +66,32 @@
 }
 
 :root {
-  /* Figma 디자인 시스템 (Nc8KEz5chqgt0EAeEWKvr3) 기준 */
-  --primary: #3d5bd9; /* 주색 periwinkle/600: 핵심 버튼, 완료 표시 바탕 */
-  --primary-foreground: #ffffff; /* 주색 위 글자 (대비 5.7) */
-  --background: #f6f4f2;
-  --foreground: #1f1a1d; /* 대비 15.6 */
+  /* 흑백 스타일 (2026-12-22): 밝은 회색 바탕, 검정 글자, 검정 버튼 + 흰 글자 */
+  --primary: #111111; /* 핵심 버튼 바탕 */
+  --primary-foreground: #ffffff;
+  --background: #f3f3f3;
+  --foreground: #111111; /* 대비 17.9 */
 
-  /* 위 3색에서 만든 색 */
   --card: #ffffff;
-  --card-foreground: #1f1a1d;
+  --card-foreground: #111111;
   --popover: #ffffff;
-  --popover-foreground: #1f1a1d;
-  --secondary: #edeae7;
-  --secondary-foreground: #1f1a1d;
-  --muted: #edeae7;
-  --muted-foreground: #6b6268; /* 흐린 글자 (배경 위 대비 5.4) */
-  --accent: #edeae7;
-  --accent-foreground: #1f1a1d;
+  --popover-foreground: #111111;
+  --secondary: #e8e8e8;
+  --secondary-foreground: #111111;
+  --muted: #e8e8e8;
+  --muted-foreground: #6b6b6b; /* 흐린 글자 (바탕 위 대비 4.9) */
+  --accent: #e8e8e8;
+  --accent-foreground: #111111;
   --destructive: #b42318;
-  --border: #e4ddd9;
-  --input: #e4ddd9;
-  --ring: #1f1a1d;
+  --border: #dcdcdc;
+  --input: #dcdcdc;
+  --ring: #111111;
 
-  /* 파란 패널 (차수·사람 목록). Figma color/panel/* */
-  --panel: #3d5bd9;
-  --panel-foreground: #ffffff; /* 대비 5.7 */
-  --panel-muted: #eceffb; /* 패널 위 흐린 글자 (흰색 90%, 대비 5.0) */
-  --panel-line: rgb(255 255 255 / 45%); /* 패널 안 1px 구분선 (장식) */
+  /* 패널: 이제 검정. 모임 카드 색은 app/_lib/colors.ts에서 고른다 */
+  --panel: #111111;
+  --panel-foreground: #ffffff;
+  --panel-muted: #d4d4d4;
+  --panel-line: rgb(255 255 255 / 30%);
 
   --radius: 8px;
 }

@@ -2,21 +2,21 @@
 
 // 홈 (Figma 흐름 v2 · A 시작 카드, D/F 진행 중, H 사람별 복사)
 // 진행 중인 정산이 없으면 → 시작 카드
-// 있으면 → 메인 카드(날짜·제목·사람) + 기록한 정산 목록 + 정산하기
+// 있으면 → 메인 카드(모임 이름·사람, 누르면 고치기) + 기록한 정산 목록 + 맨 아래 정산 추가
 // 링크를 만든 뒤에는 → 사람별 복사 화면
 // 모든 내용은 이 휴대폰에 저장된다. 서버에는 "정산하기"를 확인할 때 처음 저장한다 (D3).
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { num, shortDate } from "../_lib/format";
+import { cardColor } from "../_lib/colors";
+import { num } from "../_lib/format";
 import {
   KEYS,
   MAX_ROUNDS,
   draftSnapshot,
   ensureDeviceId,
   parseDraft,
-  saveDraft,
   useStoredString,
   type Draft,
 } from "../_lib/localStore";
@@ -107,20 +107,16 @@ function Welcome({ onStart }: { onStart: () => void }) {
         <span>(00)</span>
         <span>NEW SETTLEMENT</span>
       </div>
-      <h2 className="text-4xl font-medium">
+      <h2 className="text-4xl font-medium tracking-tight">
         모임 정산,
         <br />
         <span className="text-muted-foreground">바로 시작.</span>
       </h2>
-      <section className="flex flex-col gap-2.5 rounded-2xl bg-panel px-5 py-6 text-panel-foreground">
-        <span className="font-mono text-xs text-panel-muted">01 NOW</span>
+      <section className="flex flex-col gap-2.5 rounded-2xl bg-card px-5 py-6">
         <h3 className="text-xl font-bold">새 모임 정산</h3>
-        <p className="text-panel-muted">날짜, 제목, 함께 온 사람 이름만 적으면 시작돼요.</p>
+        <p className="text-muted-foreground">날짜, 제목, 카드 색, 함께 온 사람 이름만 적으면 시작돼요.</p>
         <div className="pt-3">
-          <Button
-            className="h-11 rounded-full bg-background px-5 text-base text-foreground hover:bg-background/90"
-            onClick={onStart}
-          >
+          <Button className="h-11 rounded-full px-5 text-base" onClick={onStart}>
             시작하기 →
           </Button>
         </div>
@@ -130,10 +126,10 @@ function Welcome({ onStart }: { onStart: () => void }) {
   );
 }
 
-/** D/F. 진행 중: 메인 카드 + 기록한 정산 목록 + 정산하기 */
+/** D/F. 진행 중: 메인 카드(누르면 모임 정보) + 기록한 정산 목록 + 맨 아래 정산 추가 */
 function Meeting({ draft, setOpen }: { draft: Draft; setOpen: (o: Open) => void }) {
   const isFull = draft.rounds.length >= MAX_ROUNDS;
-  const date = shortDate(draft.date);
+  const c = cardColor(draft.color);
 
   return (
     <>
@@ -143,26 +139,18 @@ function Meeting({ draft, setOpen }: { draft: Draft; setOpen: (o: Open) => void 
           <span>IN PROGRESS</span>
         </div>
 
-        <section className="flex flex-col gap-2.5 rounded-2xl bg-panel px-5 py-6 text-panel-foreground">
-          <span className="font-mono text-xs text-panel-muted">01 NOW{date && ` · ${date}`}</span>
-          <h2 className="text-xl font-bold">{draft.title || "모임"}</h2>
-          <p className="text-sm text-panel-muted">
-            {draft.members.join(" ")} · {draft.members.length}명
+        {/* 메인 카드: 모임 이름과 사람만. 누르면 날짜·이름·사람·색을 고치거나 정산을 지운다 */}
+        <button
+          className="flex min-h-44 flex-col justify-between gap-6 rounded-2xl px-5 py-6 text-left transition-transform active:scale-[0.99]"
+          style={{ background: c.bg, color: c.fg }}
+          onClick={() => setOpen("meeting")}
+          aria-label={`${draft.title || "모임"} 모임 정보 고치기`}
+        >
+          <h2 className="text-3xl font-bold tracking-tight">{draft.title || "모임"}</h2>
+          <p className="text-sm" style={{ color: c.muted }}>
+            {draft.members.join(" · ")}
           </p>
-          <div className="flex items-center gap-4 pt-3">
-            <Button
-              className="h-11 rounded-full bg-background px-5 text-base text-foreground hover:bg-background/90"
-              disabled={isFull}
-              onClick={() => setOpen({ round: null })}
-            >
-              정산 추가 +
-            </Button>
-            <button className="text-sm text-panel-muted underline underline-offset-4" onClick={() => setOpen("meeting")}>
-              모임 고치기
-            </button>
-          </div>
-          {isFull && <p className="text-sm text-panel-muted">정산은 최대 {MAX_ROUNDS}개까지 넣을 수 있어요</p>}
-        </section>
+        </button>
 
         {/* 기록한 정산: 적은 순서대로, 누르면 수정 */}
         <section className="flex flex-col pt-2">
@@ -174,7 +162,7 @@ function Meeting({ draft, setOpen }: { draft: Draft; setOpen: (o: Open) => void 
           </div>
           {draft.rounds.length === 0 ? (
             <p className="py-3 text-sm text-muted-foreground">
-              결제할 때마다 위 &lsquo;정산 추가&rsquo;로 남겨요. 적은 순서대로 여기에 쌓여요.
+              결제할 때마다 아래 &lsquo;정산 추가&rsquo;로 남겨요. 적은 순서대로 여기에 쌓여요.
             </p>
           ) : (
             <ul>
@@ -196,24 +184,22 @@ function Meeting({ draft, setOpen }: { draft: Draft; setOpen: (o: Open) => void 
               ))}
             </ul>
           )}
-          <button
-            className="self-start pt-6 text-sm text-muted-foreground underline underline-offset-4"
-            onClick={() => {
-              if (confirm("적은 모임과 정산을 지우고 처음으로 돌아갈까요?")) saveDraft(null);
-            }}
-          >
-            이 정산 그만두기
-          </button>
+          {isFull && (
+            <p className="pt-3 text-sm text-muted-foreground">정산은 최대 {MAX_ROUNDS}개까지 넣을 수 있어요</p>
+          )}
         </section>
       </div>
 
-      {draft.rounds.length > 0 && (
-        <div className="sticky bottom-0 -mx-5 bg-background/95 px-5 pt-3 pb-6">
-          <Button className={bigButton} onClick={() => setOpen("confirm")}>
+      <div className="sticky bottom-0 -mx-5 flex gap-2 bg-background/95 px-5 pt-3 pb-6">
+        {draft.rounds.length > 0 && (
+          <Button variant="outline" className={`${bigButton} flex-1`} onClick={() => setOpen("confirm")}>
             {draft.link ? "다시 정산하기" : "정산하기"}
           </Button>
-        </div>
-      )}
+        )}
+        <Button className={`${bigButton} flex-1`} disabled={isFull} onClick={() => setOpen({ round: null })}>
+          정산 추가 +
+        </Button>
+      </div>
     </>
   );
 }
