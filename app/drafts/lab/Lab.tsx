@@ -45,7 +45,7 @@ export default function Lab() {
         <h1 className="text-3xl font-bold">12/12 모임 정산</h1>
       </header>
 
-      {/* 3. 고르기 — 선택된 것만 주색 */}
+      {/* 3. 고르기 — 선택된 것만 검정 (Figma Chip) */}
       <section className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground">차수 고르기</p>
         <div className="flex gap-2">
@@ -53,7 +53,7 @@ export default function Lab() {
             <Button
               key={x.n}
               size="lg"
-              variant={x.n === round ? "default" : "ghost"}
+              variant={x.n === round ? "selected" : "outline"}
               aria-pressed={x.n === round}
               onClick={() => setRound(x.n)}
             >

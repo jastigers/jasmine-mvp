@@ -9,8 +9,8 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        // 완료 표시 (docs/design.md): 주색 바탕 + 검정 글자 + 얇은 검정 테두리
-        done: "border-primary-foreground bg-primary text-primary-foreground",
+        // 완료 표시 (docs/design.md): 주색(파랑) 바탕 + 흰 글자
+        done: "bg-primary text-primary-foreground",
         secondary:
           "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
