@@ -29,71 +29,67 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-panel: var(--panel);
-  --color-panel-foreground: var(--panel-foreground);
-  --color-panel-muted: var(--panel-muted);
-  --color-panel-line: var(--panel-line);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-pressed: var(--pressed);
 
-  /* 글꼴: Google Fonts CDN (app/layout.tsx의 <link>) */
+  /* 글꼴 (docs/design.md 3): 글자 Pretendard, 금액 숫자만 IBM Plex Mono */
   --font-sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
   --font-heading: "Pretendard Variable", Pretendard, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace; /* 숫자·작은 라벨: 금액, (01) */
+  --font-num: "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* 글자 크기: 12 · 14 · 16 · 20 · 28 · 40, 숫자 32 */
-  --text-xs: 0.75rem;
-  --text-xs--line-height: 1rem;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-xl: 1.25rem;
-  --text-xl--line-height: 1.75rem;
-  --text-3xl: 1.75rem;
-  --text-3xl--line-height: 2.25rem;
-  --text-4xl: 2.5rem;
-  --text-4xl--line-height: 3rem;
-  --text-num: 2rem;
-  --text-num--line-height: 2.5rem;
+  /* 글자 크기 5단계 (design.md 3-1). 여러 줄 행간 150%, 한 줄짜리 큰 글자 125% */
+  --text-display: 2rem; /* 32 */
+  --text-display--line-height: 2.5rem;
+  --text-title: 1.5rem; /* 24 */
+  --text-title--line-height: 1.875rem;
+  --text-body: 1rem; /* 16 */
+  --text-body--line-height: 1.5rem;
+  --text-label: 0.875rem; /* 14 */
+  --text-label--line-height: 1.3125rem;
+  --text-caption: 0.75rem; /* 12 */
+  --text-caption--line-height: 1.125rem;
 
-  /* 모서리: 기본 8 → 작게 4 · 중간 6 · 크게 8 · 더 크게 12, 버튼·배지는 완전히 둥글게 */
+  /* 간격 (design.md 3-1)은 Tailwind 기본 단계를 그대로 쓴다:
+     space-xs 4 = 1 · sm 8 = 2 · md 16 = 4 · lg 24 = 6 · xl 32 = 8 (예: gap-4 = space-md) */
+
+  /* 모서리 (design.md 3-1) */
+  --radius-input: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: var(--radius);
-  --radius-xl: 12px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-2xl: 16px;
-  --radius-3xl: 20px;
+  --radius-3xl: 24px;
   --radius-4xl: 9999px;
 }
 
 :root {
-  /* 흑백 스타일 (2026-12-22): 밝은 회색 바탕, 검정 글자, 검정 버튼 + 흰 글자 */
-  --primary: #111111; /* 핵심 버튼 바탕 */
-  --primary-foreground: #ffffff;
-  --background: #f3f3f3;
-  --foreground: #111111; /* 대비 17.9 */
-
-  --card: #ffffff;
+  /* 무채색 (docs/design.md 2). 글자는 모두 대비 4.5 이상 */
+  --background: #f2f2f2; /* 화면 바탕 */
+  --foreground: #111111; /* 글자, 큰 금액 (바탕 위 16.9) */
+  --card: #ffffff; /* 카드, 아래에서 올라오는 창 */
   --card-foreground: #111111;
   --popover: #ffffff;
   --popover-foreground: #111111;
+  --primary: #111111; /* 핵심 버튼 */
+  --primary-foreground: #ffffff;
+  --primary-pressed: #333333; /* 핵심 버튼 눌림 (흰 글자 12.6) */
   --secondary: #e8e8e8;
   --secondary-foreground: #111111;
-  --muted: #e8e8e8;
-  --muted-foreground: #6b6b6b; /* 흐린 글자 (바탕 위 대비 4.9) */
+  --muted: #e8e8e8; /* 보조 버튼·칩 바탕 */
+  --muted-foreground: #666666; /* 보조 글자 (바탕 5.1, 카드 5.7, muted 4.7) */
   --accent: #e8e8e8;
   --accent-foreground: #111111;
-  --destructive: #b42318;
-  --border: #dcdcdc;
-  --input: #dcdcdc;
+  --destructive: #111111; /* 오류도 빨강을 쓰지 않는다 (design.md 7) */
+  --border: #dddddd; /* 구분선 (장식) */
+  --input: #dddddd;
   --ring: #111111;
+  --pressed: #fafafa; /* 카드 눌림 */
 
-  /* 패널: 이제 검정. 모임 카드 색은 app/_lib/colors.ts에서 고른다 */
-  --panel: #111111;
-  --panel-foreground: #ffffff;
-  --panel-muted: #d4d4d4;
-  --panel-line: rgb(255 255 255 / 30%);
-
-  --radius: 8px;
+  --radius: 12px;
 }
 
 @layer base {
@@ -108,10 +104,17 @@
   }
 }
 
-/*
- * 버튼은 완전히 둥글게 (Figma Button·Chip이 알약 모양).
- * 컴포넌트 코드는 그대로 두고 여기서 맞춘다. @layer 밖에 두어야 컴포넌트의 rounded-lg보다 앞선다.
- */
-[data-slot="button"] {
-  border-radius: var(--radius-4xl);
+/* 숫자 자리 폭 고정 (design.md 1 ①) */
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Notice: 2초 보이고 사라짐 (design.md 6-10) */
+.notice {
+  animation: notice 2s ease forwards;
+}
+@keyframes notice {
+  0% { opacity: 0; }
+  10%, 85% { opacity: 1; }
+  100% { opacity: 0; }
 }

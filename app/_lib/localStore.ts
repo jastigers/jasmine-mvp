@@ -2,7 +2,6 @@
 // 서버로 보내지 않는다.
 
 import { useSyncExternalStore } from "react";
-import type { CardColor } from "./colors";
 import type { Rounding } from "./settle";
 
 export const KEYS = {
@@ -27,7 +26,6 @@ export type Round = {
 export type Draft = {
   date?: string; // 모임 날짜 "2026-12-12". 이 휴대폰에만 둔다 (서버에는 저장하지 않음) [가정]
   title: string;
-  color?: CardColor; // 메인 카드 색. 이 휴대폰에만 둔다
   members: string[]; // members[0] = 정산을 적는 사람(내 이름)
   rounds: Round[];
   rounding: Rounding | null; // D10: 고르기 전에는 null

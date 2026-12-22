@@ -31,7 +31,7 @@ export function personMessage(t: Transfer, s: Snap, url: string, accounts: Recor
   const lines = [
     `[${r.title} 정산] ${t.from} → ${t.to} ${num(t.amount)}원`,
     `${partsText(t, s)} (${r.label})`,
-    `차수별 근거: ${url}`,
+    `내 근거 보기: ${url}?p=${encodeURIComponent(t.from)}`,
   ];
   const acc = accounts[t.to]?.trim();
   if (acc) lines.push(`${t.to} 계좌: ${acc}`);

@@ -1,6 +1,6 @@
 "use client";
 
-// S2. 차수를 결제할 때마다 장소·금액·있던 사람을 남긴다 (Figma 흐름 v2 · E 정산 추가, E2 수정)
+// S2. 차수를 결제할 때마다 장소·금액·있던 사람을 남긴다 (docs/design.md 6-2 Chip, 6-3 Input, 6-4 Sheet)
 // 있던 사람은 지난 차수 명단이 미리 들어 있다(1차는 전원). 이름을 누르면 빠지고,
 // 빠진 사람을 누르면 다시 들어간다. 중간에 온 사람은 "+ 새 사람"으로 모임 명단에 더한다.
 
@@ -15,7 +15,9 @@ import {
   type Draft,
   type Round,
 } from "../_lib/localStore";
-import Sheet, { Chip, Field, bigButton, inputClass } from "./Sheet";
+import { pickIcon, IconCircle } from "./Illustration";
+import { Chip, Field } from "./parts";
+import Sheet from "./Sheet";
 
 export default function RoundSheet({
   draft,
@@ -28,14 +30,8 @@ export default function RoundSheet({
 }) {
   const open = index !== undefined;
   const roundNo = (index ?? draft.rounds.length) + 1;
-  const pad = String(roundNo).padStart(2, "0");
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      label={index === null ? `${pad}  ROUND` : `${pad}  EDIT`}
-      title={index === null ? `${roundNo}차 정산 추가` : `${roundNo}차 수정`}
-    >
+    <Sheet open={open} onClose={onClose} title={index === null ? `${roundNo}차 정산 추가` : `${roundNo}차 고치기`}>
       {open && <RoundForm draft={draft} index={index} onDone={onClose} />}
     </Sheet>
   );
@@ -69,7 +65,6 @@ function RoundForm({
   const [tried, setTried] = useState(false);
 
   const amount = Number(amountText);
-  const absent = members.filter((m) => !attendees.includes(m));
 
   let problem = "";
   if (!amountText || amount === 0) problem = "금액을 넣어 주세요";
@@ -124,92 +119,105 @@ function RoundForm({
     onDone();
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <Field label="장소 이름">
-        <Input
-          className={inputClass}
-          placeholder="예: 포장마차"
-          value={memo}
-          maxLength={50}
-          onChange={(e) => setMemo(e.target.value)}
-        />
-      </Field>
-      <Field label="금액 (원)">
-        <Input
-          className={`${inputClass} font-mono`}
-          inputMode="numeric"
-          placeholder="예: 36,000"
-          // 숫자만 남기고 쉼표를 찍어 보여 준다 (1원 단위 정수)
-          value={amountText ? num(Number(amountText)) : ""}
-          onChange={(e) =>
-            setAmountText(e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 9))
-          }
-        />
-      </Field>
+  const amountError = tried && (problem.startsWith("금액") ? problem : "");
+  const peopleError = tried && problem.startsWith("있던") ? problem : "";
 
-      <div className="flex items-baseline justify-between">
-        <span className="text-sm font-medium">있던 사람</span>
-        <span className="font-mono text-xs text-muted-foreground">
-          {attendees.length}명
-          {amount > 0 && attendees.length > 0 && ` · 1인 ${num(Math.round(amount / attendees.length))}`}
-        </span>
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-end gap-4">
+          <span className="pb-1">
+            <IconCircle name={pickIcon(memo)} />
+          </span>
+          <div className="flex-1">
+            <Field label="장소 이름">
+              <Input placeholder="예: 포장마차" value={memo} maxLength={50} onChange={(e) => setMemo(e.target.value)} />
+            </Field>
+          </div>
+        </div>
+        <Field label="금액 (원)" error={amountError || undefined}>
+          <Input
+            className="text-right font-num"
+            inputMode="numeric"
+            placeholder="36,000"
+            aria-invalid={!!amountError}
+            // 숫자만 남기고 쉼표를 찍어 보여 준다 (1원 단위 정수)
+            value={amountText ? num(Number(amountText)) : ""}
+            onChange={(e) =>
+              setAmountText(e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 9))
+            }
+          />
+        </Field>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {ordered(attendees).map((m) => (
-          <Chip key={m} on onClick={() => toggle(m)} label={`${m} 빼기`}>
-            {m} ✕
-          </Chip>
-        ))}
-        {absent.map((m) => (
-          <Chip key={m} on={false} onClick={() => toggle(m)} label={`${m} 다시 넣기`}>
-            + {m}
-          </Chip>
-        ))}
-        {!adding && (
-          <Chip on={false} onClick={() => setAdding(true)}>
-            + 새 사람
-          </Chip>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between border-b-2 border-foreground pb-2">
+          <span className="text-label font-bold">있던 사람</span>
+          <span className="text-label text-muted-foreground">
+            {attendees.length}명
+            {amount > 0 && attendees.length > 0 && (
+              <>
+                {" · 1인 "}
+                <span className="font-num">{num(Math.round(amount / attendees.length))}</span>
+              </>
+            )}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2 pt-2">
+          {members.map((m) => {
+            const on = attendees.includes(m);
+            return (
+              <Chip key={m} on={on} onClick={() => toggle(m)} label={on ? `${m} 빼기` : `${m} 넣기`}>
+                {m}
+              </Chip>
+            );
+          })}
+          {!adding && (
+            <Chip on={false} onClick={() => setAdding(true)}>
+              새 사람
+            </Chip>
+          )}
+        </div>
+        {adding && (
+          <form
+            className="flex gap-2 pt-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addPerson();
+            }}
+          >
+            <Input
+              className="flex-1"
+              placeholder="중간에 온 사람 이름"
+              value={newName}
+              maxLength={20}
+              autoFocus
+              aria-invalid={!!error}
+              onChange={(e) => setNewName(e.target.value)}
+            />
+            <Button type="submit" variant="secondary">
+              추가
+            </Button>
+          </form>
+        )}
+        {error && <p className="text-label text-foreground">{error}</p>}
+        {peopleError && <p className="text-label text-foreground">{peopleError}</p>}
+        <p className="text-label text-muted-foreground">
+          {index === null && prev ? "지난 차수에 있던 사람이 골라져 있어요. " : ""}✓ 있던 사람, + 없던 사람. 누르면
+          바뀌어요.
+        </p>
+      </div>
+
+      <div className="flex flex-col items-center gap-2">
+        <Button className="w-full" onClick={save}>
+          {index === null ? "저장" : "고친 내용 저장"}
+        </Button>
+        {index !== null && (
+          <Button variant="text" onClick={remove}>
+            이 차수 지우기
+          </Button>
         )}
       </div>
-      {adding && (
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            addPerson();
-          }}
-        >
-          <Input
-            className={`${inputClass} flex-1`}
-            placeholder="중간에 온 사람 이름"
-            value={newName}
-            maxLength={20}
-            autoFocus
-            onChange={(e) => setNewName(e.target.value)}
-          />
-          <Button type="submit" variant="outline" className="h-11 rounded-full px-5">
-            추가
-          </Button>
-        </form>
-      )}
-      <p className="text-sm text-muted-foreground">
-        {index === null && prev
-          ? "지난 차수에 있던 사람이 들어 있어요. 이름을 누르면 빠지고, + 를 누르면 다시 들어가요."
-          : "이름을 누르면 빠지고, + 를 누르면 다시 들어가요."}
-      </p>
-
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {tried && problem && <p className="text-sm text-destructive">{problem}</p>}
-
-      <Button className={bigButton} onClick={save}>
-        {index === null ? "저장" : "수정 저장"}
-      </Button>
-      {index !== null && (
-        <Button variant="outline" className={bigButton} onClick={remove}>
-          이 차수 지우기
-        </Button>
-      )}
     </div>
   );
 }
