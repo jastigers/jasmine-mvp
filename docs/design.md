@@ -248,6 +248,16 @@
 
 - ← 와 제목, 그 아래 "이 휴대폰에서 만든 정산" 묶음. 한 줄에 영수증 그림 · 모임 이름 · 날짜와 인원 · 차수 개수.
 
+### 5-6. 랜딩페이지 (처음 온 결제 담당자)
+
+- 주소는 `/landing`. 순서: 첫 화면 → 혹시 이런 적 있나요? → 이렇게 하면 돼요 → 받는 사람 화면 → 이름 이야기 → 마지막 버튼.
+- 첫 화면 제목은 `display`, 나머지 제목은 `title`. 묶음은 `border` 1px 선으로 나누고, 마지막만 `foreground` 2px 선.
+- primary 버튼 "모임 정산 시작하기"는 맨 위와 맨 아래에 하나씩. 누르면 홈으로 간다.
+- 좁은 화면은 한 줄로 쌓고, 넓은 화면은 글과 그림을 두 칸으로 놓는다. 최대 폭 896px (`max-w-4xl`).
+- 앱 화면을 흉내 낸 조각은 눌리지 않고, 화면 읽기에서 숨긴다.
+- 확인하지 않은 숫자(예: "30초면 끝")나 작은 설문 결과는 쓰지 않는다.
+- 제목과 마지막 문장은 연말용이다. **1월이 지나면 바꾼다.**
+
 ## 6. 컴포넌트 (2026-12-22 정함)
 
 > 화면은 아래 13개만으로 조립한다. 새 모양이 필요하면 먼저 이 표에 추가하고 쓴다.
@@ -370,6 +380,7 @@
 | 크기 | 모양 | 쓰는 곳 |
 |---|---|---|
 | `scene` | 카드 폭 꽉, 비율 16:9, `card` 바탕, 아래 `foreground` 1px 선. 식탁 그림 | MeetingCard 위쪽, 홈 첫 화면 |
+| `scene` 사람들 | 비율 3:2, `card` 바탕, `rounded-card`. 연말 식탁에 둘러앉은 다섯 사람 | 랜딩페이지 첫 화면 |
 | `circle` | 지름 48, `muted` 동그라미 안에 그림 24 | RoundRow, 장소 이름 칸 옆, 전체 차수, 지난 기록 |
 
 - `circle`: 선 `foreground` 1.6px, 채움 없음. `scene`: 선 1.8px + 검정 면. 장식이므로 화면 읽기에서 숨긴다 (`aria-hidden`).
@@ -493,6 +504,7 @@
 | Illustration, 낱말 목록 | `app/_components/Illustration.tsx` |
 | MeetingCard, RoundRow | `app/_components/Home.tsx` |
 | 식탁 그림 | `app/_components/TableArt.tsx` |
+| 5-6 랜딩페이지 · 사람들 그림 | `app/landing/page.tsx` · `app/_components/PartyArt.tsx` |
 | 5-3 참석자 · 5-4 정산 완료 · 5-5 지난 기록 | `app/s/[slug]/page.tsx` · `app/_components/Result.tsx` · `app/history/History.tsx` |
 
 - 간격은 Tailwind 숫자로 쓴다: `space-xs` = 1, `sm` = 2, `md` = 4, `lg` = 6, `xl` = 8 (예: `gap-4` = `space-md`).
