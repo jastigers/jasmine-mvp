@@ -381,6 +381,7 @@
 |---|---|---|
 | `scene` | 카드 폭 꽉, 비율 16:9, `card` 바탕, 아래 `foreground` 1px 선. 식탁 그림 | MeetingCard 위쪽, 홈 첫 화면 |
 | `scene` 사람들 | 비율 3:2, `card` 바탕, `rounded-card`. 연말 식탁에 둘러앉은 다섯 사람 | 랜딩페이지 첫 화면 |
+| `spot` | 80×80, 바탕 없음. 글 왼쪽에 하나씩, 그 줄의 상황을 그린다 | 랜딩페이지 "혹시 이런 적 있나요?" |
 | `circle` | 지름 48, `muted` 동그라미 안에 그림 24 | RoundRow, 장소 이름 칸 옆, 전체 차수, 지난 기록 |
 
 - `circle`: 선 `foreground` 1.6px, 채움 없음. `scene`: 선 1.8px + 검정 면. 장식이므로 화면 읽기에서 숨긴다 (`aria-hidden`).
@@ -504,7 +505,7 @@
 | Illustration, 낱말 목록 | `app/_components/Illustration.tsx` |
 | MeetingCard, RoundRow | `app/_components/Home.tsx` |
 | 식탁 그림 | `app/_components/TableArt.tsx` |
-| 5-6 랜딩페이지 · 사람들 그림 | `app/landing/page.tsx` · `app/_components/PartyArt.tsx` |
+| 5-6 랜딩페이지 · 사람들 그림 · 작은 그림 | `app/landing/page.tsx` · `app/_components/PartyArt.tsx` · `PainArt.tsx` |
 | 5-3 참석자 · 5-4 정산 완료 · 5-5 지난 기록 | `app/s/[slug]/page.tsx` · `app/_components/Result.tsx` · `app/history/History.tsx` |
 
 - 간격은 Tailwind 숫자로 쓴다: `space-xs` = 1, `sm` = 2, `md` = 4, `lg` = 6, `xl` = 8 (예: `gap-4` = `space-md`).

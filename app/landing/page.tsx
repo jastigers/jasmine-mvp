@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CopyIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { CoinsArt, SplitArt, WhoArt, WhyArt } from "../_components/PainArt";
 import { PartyArt } from "../_components/PartyArt";
 import { LineItem, ReceiptSection, TotalLine } from "../_components/parts";
 
@@ -18,10 +19,10 @@ export const metadata: Metadata = {
 };
 
 const PAINS = [
-  ["2차에 누가 있었더라?", "다음 날 영수증을 보며 떠올려요."],
-  ["계산이 복잡해서 그냥 똑같이 나눴어요.", "1차만 있다 간 친구한테 미안했어요."],
-  ["끝전은 늘 내가 냈어요.", "몇백 원이라 말하기도 애매해서요."],
-  ["“나 왜 이 금액이야?”", "한마디에 처음부터 다시 설명했어요."],
+  { Art: WhoArt, line: "2차에 누가 있었더라?", more: "다음 날 영수증을 보며 떠올려요." },
+  { Art: SplitArt, line: "계산이 복잡해서 그냥 똑같이 나눴어요.", more: "1차만 있다 간 친구한테 미안했어요." },
+  { Art: CoinsArt, line: "끝전은 늘 내가 냈어요.", more: "몇백 원이라 말하기도 애매해서요." },
+  { Art: WhyArt, line: "“나 왜 이 금액이야?”", more: "한마디에 처음부터 다시 설명했어요." },
 ];
 
 export default function Landing() {
@@ -55,10 +56,13 @@ export default function Landing() {
       {/* 2. 공감 */}
       <Block title="혹시 이런 적 있나요?">
         <ul className="grid md:grid-cols-2 md:gap-x-8">
-          {PAINS.map(([line, more]) => (
-            <li key={line} className="flex flex-col border-b border-border py-4 break-keep">
-              <span className="text-body font-bold">{line}</span>
-              <span className="text-label text-muted-foreground">{more}</span>
+          {PAINS.map(({ Art, line, more }) => (
+            <li key={line} className="flex items-center gap-4 border-b border-border py-4 break-keep">
+              <Art />
+              <span className="flex flex-col">
+                <span className="text-body font-bold">{line}</span>
+                <span className="text-label text-muted-foreground">{more}</span>
+              </span>
             </li>
           ))}
         </ul>
