@@ -1,7 +1,7 @@
 "use client";
 
 // S7. 정산 완료: 한 장 영수증으로 보고, 글을 복사해 대화방에 보낸다 (docs/design.md 5-4)
-// 사람 줄을 누르면 그 사람의 내역 표(DetailTable)가 펼쳐진다.
+// 이름 옆에서 바로 복사하고, 금액 줄을 누르면 그 사람의 내역 표(DetailTable)가 펼쳐진다.
 // 링크를 만들 때의 내용(snapshot)으로 계산한다 → 링크 페이지와 금액이 같다.
 // 계좌는 이 휴대폰에만 저장하고 서버로 보내지 않는다 (D2-3, D11).
 // 처음 복사·공유하면 서버에 "처음 보낸 시각"을 한 번만 남긴다 (D4).
@@ -96,7 +96,7 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
                 label={`${payer}님이 받을 돈 · ${list.length}명`}
                 amount={list.reduce((sum, t) => sum + t.amount, 0)}
               />
-              <ReceiptSection title="보낼 사람" aside="누르면 내역이 펼쳐져요">
+              <ReceiptSection title="보낼 사람" aside="금액을 누르면 내역">
                 <ul>
                   {list.map((t) => {
                     const key = `${t.from}\u0000${t.to}`;
@@ -105,37 +105,41 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
                     const panelId = `detail-${r.transfers.indexOf(t)}`;
                     return (
                       <li key={key} className="border-b border-border">
+                        {/* 첫 줄: 이름과 복사. 내역을 펼치지 않아도 바로 보낼 수 있다 */}
+                        <div className="flex items-center pt-2">
+                          <span className="truncate text-body font-bold">{t.from}</span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => copy(key, personMessage(t, snap, url, accounts), `${t.from}에게 보낼 글을`)}
+                            aria-label={`${t.from}에게 보낼 글 ${done ? "다시 복사" : "복사"}`}
+                          >
+                            <CopyIcon className="size-4" aria-hidden />
+                          </Button>
+                          {done && <Badge variant="done">복사됨 ✓</Badge>}
+                        </div>
+                        {/* 둘째 줄: 금액 · 차수 · 화살표. 누르면 내역 표가 펼쳐진다 */}
                         <button
                           type="button"
                           onClick={() => toggle(key)}
                           aria-expanded={isOpen}
                           aria-controls={panelId}
-                          className="flex w-full items-center gap-4 py-4 text-left outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
+                          aria-label={`${t.from} ${num(t.amount)}원, 내역 보기`}
+                          className="flex min-h-11 w-full items-center gap-2 pb-4 text-left outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
                         >
-                          <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="flex items-center gap-2">
-                              <span className="truncate text-body font-medium">{t.from}</span>
-                              {done && <Badge variant="done">복사됨 ✓</Badge>}
-                            </span>
-                            <span className="text-label text-muted-foreground">
-                              {t.parts.map((p) => p.round).join("·")}차
-                            </span>
+                          <span className="text-body">
+                            <span className="font-num">{num(t.amount)}</span>원
                           </span>
-                          <span className="font-num text-body">{num(t.amount)}</span>
+                          <span className="text-label text-muted-foreground">
+                            {t.parts.map((p) => p.round).join("·")}차
+                          </span>
                           <ChevronDownIcon
-                            className={`size-4 shrink-0 text-muted-foreground transition-transform duration-100 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
+                            className={`ml-auto size-5 shrink-0 text-muted-foreground transition-transform duration-100 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
                             aria-hidden
                           />
                         </button>
                         <div id={panelId} hidden={!isOpen} className="pb-4">
                           <DetailTable transfer={t} rounds={snap.rounds} />
-                          <Button
-                            variant="ghost"
-                            className="mt-2 w-full"
-                            onClick={() => copy(key, personMessage(t, snap, url, accounts), `${t.from}에게 보낼 글을`)}
-                          >
-                            <CopyIcon aria-hidden /> {t.from}에게 보낼 글 {done ? "다시 복사" : "복사"}
-                          </Button>
                         </div>
                       </li>
                     );
