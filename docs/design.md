@@ -250,9 +250,10 @@
 
 ### 5-6. 랜딩페이지 (처음 온 결제 담당자)
 
-- 주소는 `/landing`. 순서: 첫 화면 → 혹시 이런 적 있나요? → 이렇게 하면 돼요 → 받는 사람 화면 → 이름 이야기 → 마지막 버튼.
+- 첫 주소(`/`)다. 서비스 홈은 `/home`이고, 예전 주소 `/landing`은 `/`로 보낸다.
+- 순서: 첫 화면 → 혹시 이런 적 있나요? → 이렇게 하면 돼요 → 받는 사람 화면 → 이름 이야기 → 마지막 버튼.
 - 첫 화면 제목은 `display`, 나머지 제목은 `title`. 묶음은 `border` 1px 선으로 나누고, 마지막만 `foreground` 2px 선.
-- primary 버튼 "모임 정산 시작하기"는 맨 위와 맨 아래에 하나씩. 누르면 홈으로 간다.
+- primary 버튼 "모임 정산 시작하기"는 맨 위와 맨 아래에 하나씩. 누르면 서비스 홈(`/home`)으로 간다.
 - 좁은 화면은 한 줄로 쌓고, 넓은 화면은 글과 그림을 두 칸으로 놓는다. 최대 폭 896px (`max-w-4xl`).
 - 앱 화면을 흉내 낸 조각은 눌리지 않고, 화면 읽기에서 숨긴다.
 - 확인하지 않은 숫자(예: "30초면 끝")나 작은 설문 결과는 쓰지 않는다.
@@ -505,7 +506,7 @@
 | Illustration, 낱말 목록 | `app/_components/Illustration.tsx` |
 | MeetingCard, RoundRow | `app/_components/Home.tsx` |
 | 식탁 그림 | `app/_components/TableArt.tsx` |
-| 5-6 랜딩페이지 · 사람들 그림 · 작은 그림 | `app/landing/page.tsx` · `app/_components/PartyArt.tsx` · `PainArt.tsx` |
+| 5-6 랜딩페이지 · 사람들 그림 · 작은 그림 | `app/page.tsx` (서비스 홈은 `app/home/page.tsx`) · `app/_components/PartyArt.tsx` · `PainArt.tsx` |
 | 5-3 참석자 · 5-4 정산 완료 · 5-5 지난 기록 | `app/s/[slug]/page.tsx` · `app/_components/Result.tsx` · `app/history/History.tsx` |
 
 - 간격은 Tailwind 숫자로 쓴다: `space-xs` = 1, `sm` = 2, `md` = 4, `lg` = 6, `xl` = 8 (예: `gap-4` = `space-md`).

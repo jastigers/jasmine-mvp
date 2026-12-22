@@ -14,7 +14,7 @@ export default function History() {
   const header = (
     <header className="flex h-16 items-center gap-2">
       <Link
-        href="/"
+        href="/home"
         className="-ml-3 flex size-11 items-center justify-center rounded-card text-title outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
         aria-label="홈으로"
       >
@@ -53,7 +53,7 @@ export default function History() {
           <div className="pt-2">
             <EmptyState
               action={
-                <Link href="/" className={buttonVariants()}>
+                <Link href="/home" className={buttonVariants()}>
                   첫 모임 정산 시작하기
                 </Link>
               }
@@ -65,7 +65,7 @@ export default function History() {
           <ul>
             {ongoing && (
               <li>
-                <Link href="/" className={rowClass}>
+                <Link href="/home" className={rowClass}>
                   <IconCircle name="receipt" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-body font-medium">{ongoing.title || "모임"}</span>

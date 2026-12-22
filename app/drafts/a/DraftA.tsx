@@ -27,7 +27,7 @@ export default function DraftA() {
     <>
       <header className="flex h-16 items-center gap-2">
         <Link
-          href="/"
+          href="/home"
           className="-ml-3 flex size-11 items-center justify-center rounded-card text-title outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
           aria-label="홈으로"
         >

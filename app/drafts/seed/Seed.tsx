@@ -51,14 +51,14 @@ export default function Seed() {
 
   function empty() {
     clearToExample();
-    router.push("/");
+    router.push("/home");
   }
 
   function stacked() {
     clearToExample();
     writeString(KEYS.myName, CLUB.members[0]);
     writeString(KEYS.draft, JSON.stringify(toDraft(CLUB)));
-    router.push("/");
+    router.push("/home");
   }
 
   function sent() {
@@ -70,7 +70,7 @@ export default function Seed() {
       KEYS.draft,
       JSON.stringify({ ...draft, link: { slug: YEAR_END.slug, snapshot: draftSnapshot(draft) } }),
     );
-    router.push("/");
+    router.push("/home");
   }
 
   function restore() {
@@ -78,7 +78,7 @@ export default function Seed() {
     const saved = JSON.parse(backup) as Record<string, string | null>;
     for (const k of ALL_KEYS) writeString(k, saved[k] ?? null);
     writeString(BACKUP, null);
-    router.push("/");
+    router.push("/home");
   }
 
   return (
