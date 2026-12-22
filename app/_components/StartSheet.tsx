@@ -25,12 +25,16 @@ export default function StartSheet({
   open,
   onClose,
   draft,
+  replacing,
+  onStarted,
   savedMyName,
   savedRounding,
 }: {
   open: boolean;
   onClose: () => void;
   draft: Draft | null; // null = 새 모임
+  replacing: Draft | null; // 새 모임을 시작하면 지워질, 아직 완료하지 않은 모임
+  onStarted: () => void; // 새 모임이 시작된 뒤
   savedMyName: string | null | undefined;
   savedRounding: string | null | undefined;
 }) {
@@ -38,7 +42,14 @@ export default function StartSheet({
     <Sheet open={open} onClose={onClose} title={draft ? "모임 정보" : "모임 시작"}>
       {/* 열 때마다 처음 값으로 다시 채운다 */}
       {open && (
-        <StartForm draft={draft} savedMyName={savedMyName} savedRounding={savedRounding} onDone={onClose} />
+        <StartForm
+          draft={draft}
+          replacing={draft ? null : replacing}
+          onStarted={onStarted}
+          savedMyName={savedMyName}
+          savedRounding={savedRounding}
+          onDone={onClose}
+        />
       )}
     </Sheet>
   );
@@ -46,11 +57,15 @@ export default function StartSheet({
 
 function StartForm({
   draft,
+  replacing,
+  onStarted,
   savedMyName,
   savedRounding,
   onDone,
 }: {
   draft: Draft | null;
+  replacing: Draft | null;
+  onStarted: () => void;
   savedMyName: string | null | undefined;
   savedRounding: string | null | undefined;
   onDone: () => void;
@@ -102,6 +117,8 @@ function StartForm({
       }));
       saveDraft({ ...draft, date, title: finalTitle, members: list, rounds });
     } else {
+      if (replacing && !confirm(`적던 '${replacing.title || "모임"}' 정산을 지우고 새로 시작할까요? 되돌릴 수 없어요.`))
+        return;
       saveDraft({
         date,
         title: finalTitle,
@@ -109,6 +126,7 @@ function StartForm({
         rounds: [],
         rounding: parseRounding(savedRounding), // 지난번 끝전 기준 (D10)
       });
+      onStarted();
     }
     writeString(KEYS.myName, list[0]); // 다음 정산에 미리 채운다 (D7)
     onDone();
@@ -180,6 +198,12 @@ function StartForm({
       </div>
 
       <div className="flex flex-col items-center gap-2">
+        {replacing && (
+          <p className="w-full text-label text-foreground">
+            지금 적던 &lsquo;{replacing.title || "모임"}&rsquo;({replacing.rounds.length}차)은 아직 완료하지 않아서, 새로
+            시작하면 지워져요. 남기려면 창을 닫고 &lsquo;모임 완료&rsquo;를 먼저 눌러 주세요.
+          </p>
+        )}
         <Button className="w-full" onClick={save}>
           {draft ? "저장" : "시작하기"}
         </Button>

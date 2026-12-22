@@ -50,18 +50,27 @@ export default function Home() {
   const draft = parseDraft(rawDraft);
   const close = () => setOpen(null);
 
-  // 링크를 만들었고 그 뒤 바뀐 것이 없으면 → 사람별 복사
-  if (draft?.link && draft.link.snapshot === draftSnapshot(draft) && !viewRounds) {
+  // 링크를 만들었고 그 뒤 바뀐 것이 없음 = 지난 기록에 그대로 남아 있음
+  const isSaved = !!draft?.link && draft.link.snapshot === draftSnapshot(draft);
+  if (draft && isSaved && !viewRounds) {
     return <Result draft={draft} onBack={() => setViewRounds(true)} />;
   }
 
   return (
     <div className="flex flex-1 flex-col">
       <header className="flex h-16 items-center justify-between">
-        <h1 className="text-body font-bold">N차 정산</h1>
-        <Link href="/history" className={buttonVariants({ variant: "secondary", size: "sm" })}>
-          지난 기록
-        </Link>
+        <h1 className="text-body font-bold">N의 정산</h1>
+        <div className="flex gap-2">
+          {/* 진행 중인 모임이 없으면 아래 "시작하기"가 같은 일을 한다 */}
+          {draft && (
+            <Button variant="secondary" size="sm" onClick={() => setOpen("start")}>
+              새 모임 +
+            </Button>
+          )}
+          <Link href="/history" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+            지난 기록
+          </Link>
+        </div>
       </header>
 
       {draft ? <Meeting draft={draft} setOpen={setOpen} /> : <Welcome onStart={() => setOpen("start")} />}
@@ -70,6 +79,8 @@ export default function Home() {
         open={open === "start" || open === "meeting"}
         onClose={close}
         draft={open === "meeting" ? draft : null}
+        replacing={isSaved ? null : draft}
+        onStarted={() => setViewRounds(false)}
         savedMyName={savedMyName}
         savedRounding={savedRounding}
       />

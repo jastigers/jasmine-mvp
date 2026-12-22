@@ -169,28 +169,34 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
           </Field>
         ))}
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col gap-2">
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={() => copy("all", fullMessage(snap, url, accounts), "전체 글을")}
+            >
+              <CopyIcon aria-hidden /> {copied.includes("all") ? "전체 글 복사됨 ✓" : "전체 글 한 번에 복사"}
+            </Button>
+            {canShare && (
+              <Button variant="ghost" onClick={share}>
+                공유
+              </Button>
+            )}
+          </div>
           <a
-            className="inline-flex h-11 items-center text-label text-muted-foreground underline underline-offset-4"
+            className="inline-flex h-11 items-center self-start text-label text-muted-foreground underline underline-offset-4"
             href={url}
           >
             참석자가 보는 페이지 열기
           </a>
-          <Button variant="link" size="sm" className="px-0" onClick={finish}>
-            이 정산 끝내기
-          </Button>
         </div>
       </div>
 
-      {/* 아래에 붙은 핵심 버튼: 스크롤하지 않아도 늘 보인다 */}
-      <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-border bg-background px-4 py-4">
-        {canShare && (
-          <Button variant="ghost" onClick={share}>
-            공유
-          </Button>
-        )}
-        <Button className="flex-1" onClick={() => copy("all", fullMessage(snap, url, accounts), "전체 글을")}>
-          {copied.includes("all") ? "전체 글 복사됨 ✓" : "전체 글 한 번에 복사"}
+      {/* 아래에 붙은 핵심 버튼: 다 보냈으면 끝내고 홈으로 간다 */}
+      <div className="sticky bottom-0 -mx-4 border-t border-border bg-background px-4 py-4">
+        <Button className="w-full" onClick={finish}>
+          이 정산 끝내기
         </Button>
       </div>
     </div>

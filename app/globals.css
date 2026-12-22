@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 
 /*
- * N차 정산 디자인 토큰 (docs/design.md)
+ * N의 정산 디자인 토큰 (docs/design.md)
  * - 밝은 화면 하나만 쓴다. 어두운 화면 값(.dark)은 지웠다.
  * - 아래 dark 변형은 .dark 클래스가 있을 때만 켜진다. 이 앱은 .dark를 쓰지 않으므로
  *   컴포넌트 안의 dark: 스타일은 적용되지 않는다. (이 줄을 지우면 휴대폰 다크 모드를 따라가 버린다)

@@ -9,7 +9,7 @@ const PRETENDARD_CSS =
   "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
 
 export const metadata: Metadata = {
-  title: "N차 정산",
+  title: "N의 정산",
   description: "차수마다 사람이 바뀌는 모임 정산을 근거와 함께 보내요",
 };
 

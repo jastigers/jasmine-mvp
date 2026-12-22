@@ -142,7 +142,7 @@ async function SettlementView({ slug, person }: { slug: string; person?: string 
         <AttendanceTable members={s.members} rounds={list} me={mine.length > 0 ? person : undefined} />
       </ReceiptSection>
 
-      <p className="text-caption text-muted-foreground">마지막 수정 {updated} · N차 정산으로 만든 정산이에요</p>
+      <p className="text-caption text-muted-foreground">마지막 수정 {updated} · N의 정산에서 만들었어요</p>
     </>
   );
 }
@@ -296,7 +296,7 @@ function Message({ title, body }: { title: string; body: string }) {
       <h1 className="text-title font-bold">{title}</h1>
       <p className="text-label text-muted-foreground">{body}</p>
       <Link href="/" className={buttonVariants()}>
-        N차 정산 처음으로
+        N의 정산 처음으로
       </Link>
     </section>
   );
