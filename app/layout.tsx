@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 // 글꼴은 Google Fonts CDN으로 연결한다 (docs/design.md)
@@ -21,7 +22,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="stylesheet" href={PRETENDARD_CSS} />
         <link rel="stylesheet" href={FONT_CSS} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        {/* 짧은 알림: 흰 바탕 + 테두리, 2초 (docs/design.md 6-10) */}
+        <Toaster
+          theme="light"
+          position="top-center"
+          duration={2000}
+          toastOptions={{ style: { fontSize: "var(--text-label)", borderRadius: "var(--radius-card)" } }}
+        />
+      </body>
     </html>
   );
 }

@@ -126,9 +126,7 @@ function RoundForm({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-end gap-4">
-          <span className="pb-1">
-            <IconCircle name={pickIcon(memo)} />
-          </span>
+          <IconCircle name={pickIcon(memo)} />
           <div className="flex-1">
             <Field label="장소 이름">
               <Input placeholder="예: 포장마차" value={memo} maxLength={50} onChange={(e) => setMemo(e.target.value)} />
@@ -195,7 +193,7 @@ function RoundForm({
               aria-invalid={!!error}
               onChange={(e) => setNewName(e.target.value)}
             />
-            <Button type="submit" variant="secondary">
+            <Button type="submit" variant="ghost">
               추가
             </Button>
           </form>
@@ -213,7 +211,7 @@ function RoundForm({
           {index === null ? "저장" : "고친 내용 저장"}
         </Button>
         {index !== null && (
-          <Button variant="text" onClick={remove}>
+          <Button variant="link" onClick={remove}>
             이 차수 지우기
           </Button>
         )}

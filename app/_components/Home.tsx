@@ -2,10 +2,11 @@
 
 // 홈 (docs/design.md 5-1, 레퍼런스 2 지갑)
 // 진행 중인 정산이 없으면 → 시작 안내
-// 있으면 → 모임 카드(그림·날짜·이름·사람·총액) → 행동 버튼 → 기록한 정산 목록
+// 있으면 → 모임 카드(그림·날짜·이름·사람·총액·행동 버튼) → 기록한 정산 목록
 // 링크를 만든 뒤에는 → 사람별 복사 화면
-// 모든 내용은 이 휴대폰에 저장된다. 서버에는 "정산하기"를 확인할 때 처음 저장한다 (D3).
+// 모든 내용은 이 휴대폰에 저장된다. 서버에는 "모임 완료"를 확인할 때 처음 저장한다 (D3).
 
+import { PencilIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -21,11 +22,12 @@ import {
   type Round,
 } from "../_lib/localStore";
 import ConfirmSheet from "./ConfirmSheet";
-import { IconCircle, JourneyArt, pickIcon } from "./Illustration";
-import { EmptyState } from "./parts";
+import { IconCircle, pickIcon } from "./Illustration";
+import { Amount, EmptyState } from "./parts";
 import Result from "./Result";
 import RoundSheet from "./RoundSheet";
 import StartSheet from "./StartSheet";
+import { TableArt } from "./TableArt";
 
 type Open = "start" | "meeting" | "confirm" | { round: number | null } | null;
 
@@ -57,7 +59,7 @@ export default function Home() {
     <div className="flex flex-1 flex-col">
       <header className="flex h-16 items-center justify-between">
         <h1 className="text-body font-bold">N차 정산</h1>
-        <Link href="/history" className={buttonVariants({ variant: "secondary", size: "small" })}>
+        <Link href="/history" className={buttonVariants({ variant: "secondary", size: "sm" })}>
           지난 기록
         </Link>
       </header>
@@ -73,11 +75,7 @@ export default function Home() {
       />
       {draft && (
         <>
-          <RoundSheet
-            draft={draft}
-            index={typeof open === "object" && open ? open.round : undefined}
-            onClose={close}
-          />
+          <RoundSheet draft={draft} index={typeof open === "object" && open ? open.round : undefined} onClose={close} />
           <ConfirmSheet
             open={open === "confirm"}
             onClose={close}
@@ -102,18 +100,20 @@ function Welcome({ onStart }: { onStart: () => void }) {
         <br />
         근거째 보내요.
       </h2>
-      <section className="flex flex-col gap-4 rounded-card bg-card p-6">
-        <JourneyArt icons={["meat", "glass", "mic"]} />
-        <div className="flex flex-col gap-1">
-          <h3 className="text-title font-bold">새 모임 정산</h3>
-          <p className="text-label text-muted-foreground">
-            날짜, 모임 이름, 함께 온 사람만 적으면 시작돼요. 차수마다 금액과 있던 사람을 남기면 각자 보낼 금액이
-            나와요.
-          </p>
+      <section className="flex flex-col overflow-hidden rounded-card bg-card">
+        <TableArt />
+        <div className="flex flex-col gap-4 p-6">
+          <div className="flex flex-col gap-1">
+            <h3 className="text-title font-bold">새 모임 정산</h3>
+            <p className="text-label text-muted-foreground">
+              날짜, 모임 이름, 함께 온 사람만 적으면 시작돼요. 차수마다 금액과 있던 사람을 남기면 각자 보낼 금액이
+              나와요.
+            </p>
+          </div>
+          <Button className="w-full" onClick={onStart}>
+            시작하기
+          </Button>
         </div>
-        <Button className="w-full" onClick={onStart}>
-          시작하기
-        </Button>
       </section>
     </div>
   );
@@ -121,26 +121,18 @@ function Welcome({ onStart }: { onStart: () => void }) {
 
 const total = (rounds: Round[]) => rounds.reduce((sum, r) => sum + r.amount, 0);
 
-/** 진행 중: 모임 카드 → 행동 버튼 → 기록한 정산 */
+/** 진행 중: 모임 카드 → 기록한 정산 */
 function Meeting({ draft, setOpen }: { draft: Draft; setOpen: (o: Open) => void }) {
-  const isFull = draft.rounds.length >= MAX_ROUNDS;
   const hasRounds = draft.rounds.length > 0;
 
   return (
     <div className="flex flex-col gap-4 pt-2 pb-10">
-      <MeetingCard draft={draft} onEdit={() => setOpen("meeting")} />
-
-      <div className="flex gap-2">
-        <Button className="flex-1" disabled={isFull} onClick={() => setOpen({ round: null })}>
-          정산 추가 +
-        </Button>
-        {hasRounds && (
-          <Button variant="secondary" className="flex-1" onClick={() => setOpen("confirm")}>
-            {draft.link ? "다시 정산하기" : "정산하기"} →
-          </Button>
-        )}
-      </div>
-      {isFull && <p className="text-label text-foreground">정산은 최대 {MAX_ROUNDS}개까지 넣을 수 있어요</p>}
+      <MeetingCard
+        draft={draft}
+        onEdit={() => setOpen("meeting")}
+        onAdd={() => setOpen({ round: null })}
+        onFinish={() => setOpen("confirm")}
+      />
 
       <section className="flex flex-col pt-4">
         <div className="flex items-baseline justify-between pb-2">
@@ -167,36 +159,53 @@ function Meeting({ draft, setOpen }: { draft: Draft; setOpen: (o: Open) => void 
   );
 }
 
-/** 6-5 MeetingCard: 카드 전체를 누르면 모임 정보 창이 열린다 */
-function MeetingCard({ draft, onEdit }: { draft: Draft; onEdit: () => void }) {
+/** 6-5 MeetingCard: 그림 → 모임 정보(연필로 고치기) → 총액 → 행동 버튼 */
+function MeetingCard({
+  draft,
+  onEdit,
+  onAdd,
+  onFinish,
+}: {
+  draft: Draft;
+  onEdit: () => void;
+  onAdd: () => void;
+  onFinish: () => void;
+}) {
   const date = shortDate(draft.date);
+  const isFull = draft.rounds.length >= MAX_ROUNDS;
   return (
-    <button
-      type="button"
-      onClick={onEdit}
-      className="flex flex-col gap-4 rounded-card bg-card p-6 text-left outline-none transition-[background-color,transform] duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:scale-[0.98] active:bg-pressed motion-reduce:active:scale-100"
-      aria-label={`${draft.title || "모임"} 모임 정보 고치기`}
-    >
-      <JourneyArt icons={draft.rounds.map((r) => pickIcon(r.memo))} />
-      <span className="flex flex-col gap-1">
-        {date && <span className="text-label text-muted-foreground">{date}</span>}
-        <span className="flex items-center justify-between gap-4">
-          <span className="min-w-0 truncate text-title font-bold">{draft.title || "모임"}</span>
-          <span className={buttonVariants({ variant: "secondary", size: "small" })} aria-hidden>
-            고치기
+    <section className="flex flex-col overflow-hidden rounded-card bg-card">
+      <TableArt />
+      <div className="flex flex-col gap-4 p-6">
+        <div className="flex flex-col gap-1">
+          {date && <span className="text-label text-muted-foreground">{date}</span>}
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="min-w-0 truncate text-title font-bold">{draft.title || "모임"}</h2>
+            <Button variant="ghost" size="icon" className="-mr-3" onClick={onEdit} aria-label="모임 정보 고치기">
+              <PencilIcon className="size-5" aria-hidden />
+            </Button>
+          </div>
+          <span className="text-label text-muted-foreground">
+            {draft.members.join(" · ")} · {draft.members.length}명
           </span>
-        </span>
-        <span className="text-label text-muted-foreground">
-          {draft.members.join(" · ")} · {draft.members.length}명
-        </span>
-      </span>
-      <span className="flex items-end justify-between gap-4 border-t border-border pt-4">
-        <span className="text-label text-muted-foreground">총 결제</span>
-        <span className="text-display font-bold">
-          <span className="font-num font-semibold">{num(total(draft.rounds))}</span>원
-        </span>
-      </span>
-    </button>
+        </div>
+        <div className="border-t border-border pt-4">
+          <Amount label="총 결제" amount={total(draft.rounds)} />
+        </div>
+        {/* 자주 누르는 "정산 추가"는 길게, 마지막에 한 번 누르는 "모임 완료"는 작게 */}
+        <div className="flex gap-2">
+          <Button className="flex-1" disabled={isFull} onClick={onAdd}>
+            정산 추가 +
+          </Button>
+          {draft.rounds.length > 0 && (
+            <Button variant="secondary" className="px-4 text-label" onClick={onFinish}>
+              모임 완료
+            </Button>
+          )}
+        </div>
+        {isFull && <p className="text-label text-foreground">정산은 최대 {MAX_ROUNDS}개까지 넣을 수 있어요</p>}
+      </div>
+    </section>
   );
 }
 

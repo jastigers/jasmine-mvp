@@ -108,13 +108,3 @@
 body {
   font-variant-numeric: tabular-nums;
 }
-
-/* Notice: 2초 보이고 사라짐 (design.md 6-10) */
-.notice {
-  animation: notice 2s ease forwards;
-}
-@keyframes notice {
-  0% { opacity: 0; }
-  10%, 85% { opacity: 1; }
-  100% { opacity: 0; }
-}

@@ -1,11 +1,15 @@
 "use client";
 
-// S7. 사람별로 복사해서 대화방에 보낸다 (docs/design.md 6-1 Button, 6-10 Notice)
+// S7. 정산 완료: 한 장 영수증으로 보고, 글을 복사해 대화방에 보낸다 (docs/design.md 5-4)
+// 사람 줄을 누르면 그 사람의 내역 표(DetailTable)가 펼쳐진다.
 // 링크를 만들 때의 내용(snapshot)으로 계산한다 → 링크 페이지와 금액이 같다.
 // 계좌는 이 휴대폰에만 저장하고 서버로 보내지 않는다 (D2-3, D11).
 // 처음 복사·공유하면 서버에 "처음 보낸 시각"을 한 번만 남긴다 (D4).
 
+import { ChevronDownIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { markSent } from "../_actions/markSent";
@@ -19,14 +23,14 @@ import {
   writeString,
   type Draft,
 } from "../_lib/localStore";
-import { copyText, fullMessage, partsText, personMessage, settleSnapshot } from "../_lib/message";
-import { Field, Notice } from "./parts";
+import { copyText, fullMessage, personMessage, settleSnapshot } from "../_lib/message";
+import { DetailTable } from "./DetailTable";
+import { Amount, EmptyState, Field, LineItem, ReceiptSection } from "./parts";
 
 export default function Result({ draft, onBack }: { draft: Draft; onBack: () => void }) {
   const accounts = parseAccounts(useStoredString(KEYS.accounts));
-  const [copied, setCopied] = useState<string | null>(null); // 마지막으로 복사한 사람 (또는 "all")
-  const [notice, setNotice] = useState({ message: "", id: 0 });
-  const say = (message: string) => setNotice((n) => ({ message, id: n.id + 1 }));
+  const [copied, setCopied] = useState<string[]>([]); // 복사한 사람들 (전체 글은 "all")
+  const [open, setOpen] = useState<string[]>([]); // 내역을 펼친 사람들
 
   const link = draft.link!;
   const url = `${window.location.origin}/s/${link.slug}`;
@@ -34,17 +38,21 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
   const r = settleSnapshot(snap);
   const payers = [...new Set(r.transfers.map((t) => t.to))];
 
+  function toggle(key: string) {
+    setOpen((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
+  }
+
   function setAccount(payer: string, value: string) {
     writeString(KEYS.accounts, JSON.stringify({ ...accounts, [payer]: value }));
   }
 
   async function copy(key: string, text: string, who: string) {
     if (await copyText(text)) {
-      setCopied(key);
-      say(`${who} 복사했어요. 대화방에 붙여 넣어 주세요`);
+      setCopied((c) => (c.includes(key) ? c : [...c, key]));
+      toast(`${who} 복사했어요. 대화방에 붙여 넣어 주세요`);
       markSent(link.slug).catch(() => {}); // 기록이 실패해도 보내는 일은 막지 않는다
     } else {
-      say("복사하지 못했어요. 공유 버튼을 쓰거나 링크를 직접 보내 주세요");
+      toast("복사하지 못했어요. 공유 버튼을 쓰거나 링크를 직접 보내 주세요", { duration: 5000 });
     }
   }
 
@@ -76,17 +84,75 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
         <h1 className="truncate text-body font-bold">{r.title}</h1>
       </header>
 
-      <div className="flex flex-col gap-6 pb-10">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-display font-bold">
-            사람별로 복사해서
-            <br />
-            대화방에 보내요
-          </h2>
-          <p className="text-label text-muted-foreground">
-            {payers.join(", ")}에게 보낼 금액 · {r.label}
-          </p>
-        </div>
+      <div className="flex flex-1 flex-col gap-6 pt-2 pb-8">
+        {payers.length === 0 && <EmptyState>보낼 사람이 없어요. 차수에 온 사람을 확인해 주세요.</EmptyState>}
+
+        {payers.map((payer) => {
+          const list = r.transfers.filter((t) => t.to === payer);
+          const diff = r.differences.find((d) => d.payer === payer)?.amount ?? 0;
+          return (
+            <section key={payer} className="flex flex-col gap-6 rounded-card bg-card p-6">
+              <Amount
+                label={`${payer}님이 받을 돈 · ${list.length}명`}
+                amount={list.reduce((sum, t) => sum + t.amount, 0)}
+              />
+              <ReceiptSection title="보낼 사람" aside="누르면 내역이 펼쳐져요">
+                <ul>
+                  {list.map((t) => {
+                    const key = `${t.from}\u0000${t.to}`;
+                    const done = copied.includes(key);
+                    const isOpen = open.includes(key);
+                    const panelId = `detail-${r.transfers.indexOf(t)}`;
+                    return (
+                      <li key={key} className="border-b border-border">
+                        <button
+                          type="button"
+                          onClick={() => toggle(key)}
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          className="flex w-full items-center gap-4 py-4 text-left outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
+                        >
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <span className="flex items-center gap-2">
+                              <span className="truncate text-body font-medium">{t.from}</span>
+                              {done && <Badge variant="done">복사됨 ✓</Badge>}
+                            </span>
+                            <span className="text-label text-muted-foreground">
+                              {t.parts.map((p) => p.round).join("·")}차
+                            </span>
+                          </span>
+                          <span className="font-num text-body">{num(t.amount)}</span>
+                          <ChevronDownIcon
+                            className={`size-4 shrink-0 text-muted-foreground transition-transform duration-100 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
+                            aria-hidden
+                          />
+                        </button>
+                        <div id={panelId} hidden={!isOpen} className="pb-4">
+                          <DetailTable transfer={t} rounds={snap.rounds} />
+                          <Button
+                            variant="ghost"
+                            className="mt-2 w-full"
+                            onClick={() => copy(key, personMessage(t, snap, url, accounts), `${t.from}에게 보낼 글을`)}
+                          >
+                            <CopyIcon aria-hidden /> {t.from}에게 보낼 글 {done ? "다시 복사" : "복사"}
+                          </Button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {diff !== 0 && (
+                  <LineItem
+                    label={`끝전 ${diff < 0 ? "내림" : "올림"} 합계`}
+                    note={`${r.label} · ${diff < 0 ? `${payer} 부담` : `${payer}에게`}`}
+                    amount={Math.abs(diff)}
+                    sign={diff < 0 ? "-" : "+"}
+                  />
+                )}
+              </ReceiptSection>
+            </section>
+          );
+        })}
 
         {payers.map((payer) => (
           <Field key={payer} label={`${payer} 받을 계좌 (선택, 글에 같이 들어가요)`}>
@@ -99,66 +165,30 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
           </Field>
         ))}
 
-        <ul className="flex flex-col gap-4">
-          {r.transfers.map((t) => {
-            const key = `${t.from}\u0000${t.to}`;
-            const done = copied === key;
-            return (
-              <li key={key} className="flex flex-col gap-4 rounded-card bg-card p-6">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-title font-bold">{t.from}</span>
-                    <span className="text-display font-bold">
-                      <span className="font-num font-semibold">{num(t.amount)}</span>원
-                    </span>
-                  </div>
-                  <p className="text-label text-muted-foreground">
-                    {partsText(t, snap)} → {t.to}
-                  </p>
-                </div>
-                <Button
-                  variant={done ? "default" : "secondary"}
-                  className="w-full"
-                  onClick={() => copy(key, personMessage(t, snap, url, accounts), `${t.from}에게 보낼 글을`)}
-                >
-                  {done ? "복사됨 ✓" : `${t.from}에게 보낼 글 복사`}
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="flex flex-col gap-1">
-          {r.differences
-            .filter((d) => d.amount !== 0)
-            .map((d) => (
-              <p key={d.payer} className="text-label text-muted-foreground">
-                {d.amount > 0
-                  ? `올림으로 생긴 차액 ${num(d.amount)}원은 받는 사람(${d.payer})에게 가요`
-                  : `내림으로 생긴 차액 ${num(-d.amount)}원은 받는 사람(${d.payer}) 부담이에요`}
-              </p>
-            ))}
-          <a className="break-all text-label text-muted-foreground underline underline-offset-4" href={url}>
-            참석자가 보는 링크: {url}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <a
+            className="inline-flex h-11 items-center text-label text-muted-foreground underline underline-offset-4"
+            href={url}
+          >
+            참석자가 보는 페이지 열기
           </a>
-        </div>
-
-        <div className="flex flex-col items-center gap-2">
-          <Button className="w-full" onClick={() => copy("all", fullMessage(snap, url, accounts), "전체 글을")}>
-            {copied === "all" ? "전체 글 복사됨 ✓" : "전체 글 한 번에 복사"}
-          </Button>
-          {canShare && (
-            <Button variant="secondary" className="w-full" onClick={share}>
-              공유
-            </Button>
-          )}
-          <Button variant="text" onClick={finish}>
+          <Button variant="link" size="sm" className="px-0" onClick={finish}>
             이 정산 끝내기
           </Button>
         </div>
       </div>
 
-      <Notice message={notice.message} id={notice.id} />
+      {/* 아래에 붙은 핵심 버튼: 스크롤하지 않아도 늘 보인다 */}
+      <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-border bg-background px-4 py-4">
+        {canShare && (
+          <Button variant="ghost" onClick={share}>
+            공유
+          </Button>
+        )}
+        <Button className="flex-1" onClick={() => copy("all", fullMessage(snap, url, accounts), "전체 글을")}>
+          {copied.includes("all") ? "전체 글 복사됨 ✓" : "전체 글 한 번에 복사"}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Icon, IconCircle, pickIcon } from "../../_components/Illustration";
 import { LineItem, ReceiptSection, TotalLine } from "../../_components/parts";
 import { supabaseAdmin } from "../../_lib/supabaseAdmin";
@@ -101,21 +102,34 @@ async function SettlementView({ slug, person }: { slug: string; person?: string 
   return (
     <>
       {mine.length > 0 ? (
-        mine.map((t) => <MyReceipt key={t.to} t={t} rounds={list} title={title} label={label} />)
+        <>
+          {/* 화면 순서: 뒤로 가기(이름 다시 고르기) → 제목 → 요약 → 표 */}
+          <header className="-mt-4 flex items-center gap-2">
+            <Link
+              href={`/s/${slug}`}
+              className="-ml-3 flex size-11 items-center justify-center rounded-card text-title outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
+              aria-label="이름 다시 고르기"
+            >
+              ←
+            </Link>
+            <span className="truncate text-body font-bold">{title}</span>
+          </header>
+          {mine.map((t) => (
+            <MyReceipt key={t.to} t={t} rounds={list} label={label} />
+          ))}
+        </>
       ) : (
         <Picker slug={slug} title={title} transfers={transfers} person={person} label={label} />
       )}
 
       <ReceiptSection title="전체 차수" aside={`${list.length}차 · ${s.members.length}명`}>
         {list.map((r) => (
-          <div key={r.position} className="flex items-start gap-4 border-b border-border py-2 last:border-b-0">
-            <div className="pt-2">
-              <IconCircle name={pickIcon(r.memo)} />
-            </div>
+          <div key={r.position} className="flex items-center gap-4 border-b border-border last:border-b-0">
+            <IconCircle name={pickIcon(r.memo)} />
             <div className="min-w-0 flex-1">
               <LineItem
                 label={`${r.position}차${r.memo ? ` · ${r.memo}` : ""}`}
-                note={`${r.payer} 결제 · ${r.attendees.length}명 · 1인 ${num(perPerson(r))} · ${r.attendees.join(" ")}`}
+                note={`${r.payer} 결제 · ${r.attendees.length}명 · 1인 ${num(perPerson(r))}`}
                 amount={r.amount}
               />
             </div>
@@ -124,20 +138,24 @@ async function SettlementView({ slug, person }: { slug: string; person?: string 
         <TotalLine label="총 결제" amount={list.reduce((sum, r) => sum + r.amount, 0)} />
       </ReceiptSection>
 
+      <ReceiptSection title="차수별 있던 사람" aside="○ 있었어요">
+        <AttendanceTable members={s.members} rounds={list} me={mine.length > 0 ? person : undefined} />
+      </ReceiptSection>
+
       <p className="text-caption text-muted-foreground">마지막 수정 {updated} · N차 정산으로 만든 정산이에요</p>
     </>
   );
 }
 
 /** 링크를 받은 사람 한 명의 영수증 (design.md 5-3) */
-function MyReceipt({ t, rounds, title, label }: { t: Transfer; rounds: RoundRow[]; title: string; label: string }) {
+function MyReceipt({ t, rounds, label }: { t: Transfer; rounds: RoundRow[]; label: string }) {
   const parts = t.parts.map((p) => ({ ...p, shown: Math.round(p.share) }));
   const adjust = t.amount - parts.reduce((sum, p) => sum + p.shown, 0);
   return (
     <>
       <div className="flex flex-col gap-2">
         <p className="text-label text-muted-foreground">
-          {title} · {t.to}에게
+          {t.to}에게
         </p>
         <h1 className="text-display font-bold">
           {t.from}님은
@@ -168,6 +186,46 @@ function MyReceipt({ t, rounds, title, label }: { t: Transfer; rounds: RoundRow[
         <TotalLine label="보낼 금액" amount={t.amount} />
       </ReceiptSection>
     </>
+  );
+}
+
+/** 기록 표: 있음은 ○, 없음은 빈칸 (design.md 5-3). 차수가 많으면 이름은 두고 옆으로 민다. */
+function AttendanceTable({ members, rounds, me }: { members: string[]; rounds: RoundRow[]; me?: string }) {
+  return (
+    <Table className="text-label">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="sticky left-0 bg-background pl-0">이름</TableHead>
+          {rounds.map((r) => (
+            <TableHead key={r.position} className="text-center">
+              {r.position}차
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {members.map((m) => (
+          <TableRow key={m}>
+            <TableHead scope="row" className={`sticky left-0 bg-background pl-0 ${m === me ? "font-bold" : "font-normal"}`}>
+              {m}
+              {m === me && " (나)"}
+            </TableHead>
+            {rounds.map((r) => (
+              <TableCell key={r.position} className="text-center">
+                {r.attendees.includes(m) ? (
+                  <>
+                    <span aria-hidden>○</span>
+                    <span className="sr-only">있음</span>
+                  </>
+                ) : (
+                  <span className="sr-only">없음</span>
+                )}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 

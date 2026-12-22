@@ -78,28 +78,11 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   );
 }
 
-/** circle: RoundRow 왼쪽 지름 40 동그라미 */
+/** circle: RoundRow 왼쪽 지름 48 동그라미 */
 export function IconCircle({ name }: { name: IconName }) {
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground" aria-hidden>
+    <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-foreground" aria-hidden>
       <Icon name={name} />
-    </span>
-  );
-}
-
-/** card: 모임 카드 위쪽 그림. 차수 그림을 순서대로 선으로 잇는다 (1차 → 2차 → 3차). */
-export function JourneyArt({ icons }: { icons: IconName[] }) {
-  const list = icons.length > 0 ? icons.slice(0, 5) : (["receipt"] as IconName[]);
-  return (
-    <span className="relative flex h-30 items-center justify-center rounded-card bg-background" aria-hidden>
-      {list.length > 1 && <span className="absolute inset-x-10 top-1/2 border-t border-dashed border-foreground" />}
-      <span className="relative flex w-full items-center justify-around px-4">
-        {list.map((n, i) => (
-          <span key={i} className="flex size-14 items-center justify-center rounded-full bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--foreground)]">
-            <Icon name={n} size={28} />
-          </span>
-        ))}
-      </span>
     </span>
   );
 }

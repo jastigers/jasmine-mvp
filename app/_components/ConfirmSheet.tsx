@@ -150,7 +150,7 @@ function ConfirmBody({
         <Button className="w-full" disabled={!!problem || pending} onClick={confirmAndCreate}>
           {pending ? "만드는 중…" : error ? "다시 시도" : "확인하고 정산하기"}
         </Button>
-        <Button variant="secondary" className="w-full" onClick={onClose}>
+        <Button variant="ghost" className="w-full" onClick={onClose}>
           다시 볼게요
         </Button>
       </div>

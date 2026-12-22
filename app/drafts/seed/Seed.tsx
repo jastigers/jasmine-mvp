@@ -92,13 +92,13 @@ export default function Seed() {
 
       <ReceiptSection title="홈 화면">
         <div className="flex flex-col gap-2 pt-4">
-          <Button variant="secondary" onClick={empty}>
+          <Button variant="secondary" size="sm" onClick={empty}>
             아무것도 없는 상태
           </Button>
-          <Button variant="secondary" onClick={stacked}>
+          <Button variant="secondary" size="sm" onClick={stacked}>
             6차까지 쌓인 상태
           </Button>
-          <Button variant="secondary" onClick={sent}>
+          <Button variant="secondary" size="sm" onClick={sent}>
             정산을 만든 뒤 (SQL 먼저 넣기)
           </Button>
         </div>

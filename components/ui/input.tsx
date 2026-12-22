@@ -2,15 +2,15 @@ import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "@/lib/utils"
 
-// docs/design.md 6-3 Input
-// 기본: 회색 바탕, 테두리 없음 / 초점: 검정 1px / 비활성: 회색 글자 / 오류(aria-invalid): 검정 2px
+// shadcn 원본 구조 그대로. 높이 48, 글자 16, 모서리 12만 맞췄다 (docs/design.md 6-3)
+
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <InputPrimitive
       type={type}
       data-slot="input"
       className={cn(
-        "h-12 w-full min-w-0 rounded-input border-0 bg-background px-4 text-body text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus-visible:shadow-[inset_0_0_0_1px_var(--foreground)] disabled:cursor-not-allowed disabled:text-muted-foreground aria-invalid:shadow-[inset_0_0_0_2px_var(--foreground)]",
+        "h-12 w-full min-w-0 rounded-input border border-input bg-transparent px-4 py-1 text-body transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
         className
       )}
       {...props}

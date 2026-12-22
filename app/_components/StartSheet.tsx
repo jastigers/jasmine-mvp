@@ -150,7 +150,7 @@ function StartForm({
               />
             </Field>
           </div>
-          <Button type="submit" variant="secondary" disabled={isFull}>
+          <Button type="submit" variant="ghost" disabled={isFull}>
             추가
           </Button>
         </form>
@@ -185,7 +185,7 @@ function StartForm({
         </Button>
         {draft && (
           <Button
-            variant="text"
+            variant="link"
             onClick={() => {
               if (confirm("이 모임과 적은 정산을 모두 지울까요? 되돌릴 수 없어요.")) {
                 saveDraft(null);

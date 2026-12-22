@@ -1,7 +1,7 @@
 "use client";
 
 // docs/design.md 6. 컴포넌트 중 작은 것들
-// Chip · Field · ReceiptSection · LineItem · EmptyState · Notice
+// Chip · Field · ReceiptSection · LineItem · EmptyState · Amount
 
 import type { ReactNode } from "react";
 import { num } from "../_lib/format";
@@ -94,7 +94,7 @@ export function LineItem({
   sign?: "-" | "+";
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2">
+    <div className="flex items-start justify-between gap-4 py-4">
       <div className="flex min-w-0 flex-col">
         <span className="text-body">{label}</span>
         {note && <span className="text-label text-muted-foreground">{note}</span>}
@@ -107,14 +107,23 @@ export function LineItem({
   );
 }
 
+/** 숫자 요약: 작은 이름이 위, 큰 숫자가 아래. 숫자는 오른쪽 끝에 맞춘다. */
+export function Amount({ label, amount }: { label: string; amount: number }) {
+  return (
+    <span className="flex flex-col gap-1">
+      <span className="text-label text-muted-foreground">{label}</span>
+      <span className="text-right text-display font-medium">
+        <span className="font-num">{num(amount)}</span>원
+      </span>
+    </span>
+  );
+}
+
 /** LineItem total: 위에 선, 큰 금액 */
 export function TotalLine({ label, amount }: { label: string; amount: number }) {
   return (
-    <div className="mt-2 flex items-end justify-between gap-4 border-t border-border pt-4">
-      <span className="text-label text-muted-foreground">{label}</span>
-      <span className="text-display font-bold">
-        <span className="font-num font-semibold">{num(amount)}</span>원
-      </span>
+    <div className="border-t border-border pt-4">
+      <Amount label={label} amount={amount} />
     </div>
   );
 }
@@ -125,22 +134,6 @@ export function EmptyState({ children, action }: { children: ReactNode; action?:
     <div className="flex flex-col items-center gap-4 rounded-card border border-dashed border-muted-foreground/40 p-6 text-center">
       <p className="text-label text-muted-foreground">{children}</p>
       {action}
-    </div>
-  );
-}
-
-/** 6-10 Notice: 화면 아래 검정 띠, 2초 뒤 사라진다. id가 바뀌면 다시 뜬다 (같은 문장도). */
-export function Notice({ message, id }: { message: string; id: number }) {
-  return (
-    <div
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-24 z-50 mx-auto flex w-full max-w-md justify-center px-4"
-    >
-      {message && (
-        <p key={id} className="notice rounded-card bg-primary px-4 py-3 text-label text-primary-foreground">
-          {message}
-        </p>
-      )}
     </div>
   );
 }
