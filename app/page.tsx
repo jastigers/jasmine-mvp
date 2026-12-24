@@ -2,13 +2,12 @@
 // 첫 화면 제목과 마지막 문장은 연말용이다. 1월이 지나면 바꾼다.
 
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CopyIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { buttonVariants } from "@/components/ui/button";
 import { CoinsArt, SplitArt, WhoArt, WhyArt } from "./_components/PainArt";
 import { PartyArt } from "./_components/PartyArt";
 import { LineItem, ReceiptSection, TotalLine } from "./_components/parts";
+import StartLink from "./_components/StartLink";
 
 const DESCRIPTION = "1차, 2차, 3차. 갈 때마다 사람이 바뀌어도 누가 얼마를 왜 내는지 나눠 드려요. 가입도 설치도 없어요.";
 
@@ -46,7 +45,7 @@ export default function Landing() {
             <br />
             누가 얼마를 왜 내는지, N의 정산이 나눠 드려요.
           </p>
-          <Start />
+          <StartLink />
         </div>
         <div className="overflow-hidden rounded-card bg-card">
           <PartyArt />
@@ -133,20 +132,9 @@ export default function Landing() {
           <br />
           계산은 가볍게 끝내요.
         </h2>
-        <Start />
+        <StartLink />
       </section>
     </main>
-  );
-}
-
-function Start() {
-  return (
-    <div className="flex flex-col gap-2 md:items-start">
-      <Link href="/home" className={buttonVariants({ className: "w-full md:w-auto" })}>
-        모임 정산 시작하기
-      </Link>
-      <span className="text-center text-label text-muted-foreground">가입도 설치도 없어요</span>
-    </div>
   );
 }
 

@@ -3,19 +3,21 @@
 // 홈 (docs/design.md 5-1, 레퍼런스 2 지갑)
 // 진행 중인 정산이 없으면 → 시작 안내
 // 있으면 → 모임 카드(그림·날짜·이름·사람·총액·행동 버튼) → 기록한 정산 목록
-// 링크를 만든 뒤에는 → 사람별 복사 화면
+// 링크를 만든 뒤에는 → 사람별 복사 화면 (대화방에 다녀와도 그대로 보이게)
+// /home?new=1 로 오면(랜딩의 "시작하기") → 새 모임부터. 예전 정산은 새 모임을 시작할 때까지 지우지 않는다.
 // 모든 내용은 이 휴대폰에 저장된다. 서버에는 "모임 완료"를 확인할 때 처음 저장한다 (D3).
 
 import { PencilIcon } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { num, shortDate } from "../_lib/format";
 import {
   KEYS,
   MAX_ROUNDS,
-  draftSnapshot,
   ensureDeviceId,
+  isFinished,
   parseDraft,
   useStoredString,
   type Draft,
@@ -37,6 +39,7 @@ export default function Home() {
   const savedRounding = useStoredString(KEYS.rounding);
   const [open, setOpen] = useState<Open>(null);
   const [viewRounds, setViewRounds] = useState(false); // 복사 화면에서 ← 로 돌아온 경우
+  const wantsNew = useSearchParams().has("new");
 
   useEffect(() => {
     ensureDeviceId();
@@ -48,11 +51,20 @@ export default function Home() {
   }
 
   const draft = parseDraft(rawDraft);
-  const close = () => setOpen(null);
+  const isSaved = !!draft && isFinished(draft);
+  // 끝낸 정산만 있으면 빈 첫 화면, 적던 정산이 있으면 그 위에 "모임 시작" 창을 연다
+  const startFresh = wantsNew && (!draft || isSaved);
+  const startOver = wantsNew && !!draft && !isSaved;
+  // 새로고침해도 다시 열리지 않게 주소에서 ?new=1 을 뗀다
+  const forgetNew = () => {
+    if (wantsNew) window.history.replaceState(null, "", "/home");
+  };
+  const close = () => {
+    setOpen(null);
+    if (startOver) forgetNew();
+  };
 
-  // 링크를 만들었고 그 뒤 바뀐 것이 없음 = 지난 기록에 그대로 남아 있음
-  const isSaved = !!draft?.link && draft.link.snapshot === draftSnapshot(draft);
-  if (draft && isSaved && !viewRounds) {
+  if (draft && isSaved && !viewRounds && !startFresh) {
     return <Result draft={draft} onBack={() => setViewRounds(true)} />;
   }
 
@@ -62,7 +74,7 @@ export default function Home() {
         <h1 className="text-body font-bold">N의 정산</h1>
         <div className="flex gap-2">
           {/* 진행 중인 모임이 없으면 아래 "시작하기"가 같은 일을 한다 */}
-          {draft && (
+          {draft && !startFresh && (
             <Button variant="secondary" size="sm" onClick={() => setOpen("start")}>
               새 모임 +
             </Button>
@@ -73,14 +85,21 @@ export default function Home() {
         </div>
       </header>
 
-      {draft ? <Meeting draft={draft} setOpen={setOpen} /> : <Welcome onStart={() => setOpen("start")} />}
+      {draft && !startFresh ? (
+        <Meeting draft={draft} setOpen={setOpen} />
+      ) : (
+        <Welcome onStart={() => setOpen("start")} />
+      )}
 
       <StartSheet
-        open={open === "start" || open === "meeting"}
+        open={open === "start" || open === "meeting" || startOver}
         onClose={close}
         draft={open === "meeting" ? draft : null}
         replacing={isSaved ? null : draft}
-        onStarted={() => setViewRounds(false)}
+        onStarted={() => {
+          setViewRounds(false);
+          forgetNew();
+        }}
         savedMyName={savedMyName}
         savedRounding={savedRounding}
       />

@@ -130,6 +130,11 @@ export function parseRounding(v: unknown): Rounding | null {
   return v === "up" || v === "down" ? v : null;
 }
 
+/** 모임을 완료해 링크를 만들었고 그 뒤 바뀐 것이 없음 = 지난 기록에 그대로 남아 있음 */
+export function isFinished(draft: Draft): boolean {
+  return !!draft.link && draft.link.snapshot === draftSnapshot(draft);
+}
+
 export function saveDraft(draft: Draft | null) {
   writeString(KEYS.draft, draft ? JSON.stringify(draft) : null);
 }
