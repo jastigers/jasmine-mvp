@@ -2,8 +2,10 @@
 // 첫 화면 제목과 마지막 문장은 연말용이다. 1월이 지나면 바꾼다.
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CopyIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { CoinsArt, SplitArt, WhoArt, WhyArt } from "./_components/PainArt";
 import { PartyArt } from "./_components/PartyArt";
 import { LineItem, ReceiptSection, TotalLine } from "./_components/parts";
@@ -24,6 +26,15 @@ const PAINS = [
   { Art: WhyArt, line: "“나 왜 이 금액이야?”", more: "한마디에 처음부터 다시 설명했어요." },
 ];
 
+const PROMISES = [
+  { line: "계좌는 내 휴대폰에만 저장해요.", more: "서버로 보내지 않아요." },
+  { line: "이름과 금액은 정산 링크를 만들 때 저장돼요.", more: "링크가 있는 사람은 볼 수 있어요." },
+  { line: "이름은 별명으로 적어도 괜찮아요." },
+];
+
+// "예시 정산 보기"가 여는 정산. DB에서 이 예시를 지우면 버튼이 깨진다.
+const EXAMPLE = "/s/example-3rounds-000001";
+
 export default function Landing() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4">
@@ -41,9 +52,9 @@ export default function Landing() {
             머리 아프지 않나요?
           </h1>
           <p className="text-body break-keep text-muted-foreground">
-            1차, 2차, 3차. 갈 때마다 사람이 바뀌어도
+            먼저 긁은 사람이 설명까지 떠안지 않게.
             <br />
-            누가 얼마를 왜 내는지, N의 정산이 나눠 드려요.
+            차수마다 있던 사람끼리 나누고, 이유까지 적어 드려요.
           </p>
           <StartLink />
         </div>
@@ -65,13 +76,16 @@ export default function Landing() {
             </li>
           ))}
         </ul>
-        <p className="text-title font-bold break-keep">먼저 결제한 사람이 계산까지 떠안지 않아도 돼요.</p>
+        <p className="text-title font-bold break-keep">
+          “그냥 내가 긁을게.”
+          <br />그 말 한 사람이 계산에 설명까지 떠안지 않아도 돼요.
+        </p>
       </Block>
 
       {/* 3. 방법. 안의 작은 화면은 보여 주기용이라 눌리지 않고, 화면 읽기에서도 숨긴다 */}
       <Block title="이렇게 하면 돼요">
         <ol className="grid gap-4 md:grid-cols-3">
-          <Step no={1} title="결제할 때마다 남겨요" text="금액을 적고, 그 자리에 있던 사람만 눌러요.">
+          <Step no={1} title="그 자리에서 남겨요" text="금액을 적고, 있던 사람만 눌러요. 내일 기억을 더듬지 않아도 돼요.">
             <Pill on>✓ 민지</Pill>
             <Pill on>✓ 지훈</Pill>
             <Pill>+ 서연</Pill>
@@ -80,7 +94,7 @@ export default function Landing() {
             <Pill>올림</Pill>
             <Pill on>✓ 내림</Pill>
           </Step>
-          <Step no={3} title="복사해서 대화방에 보내요" text="각자 보낼 금액과 이유가 함께 가요.">
+          <Step no={3} title="써 둔 글을 복사해 보내요" text="각자 보낼 금액과 이유가 적혀 있어요. 대화방에 붙여 넣기만 해요.">
             <span className="flex items-center gap-2 text-body">
               <b>민지</b>
               <CopyIcon className="size-4" />
@@ -108,15 +122,34 @@ export default function Landing() {
               <TotalLine label="보낼 금액" amount={32100} />
             </ReceiptSection>
           </div>
-          <p className="text-body break-keep">
-            따로 설명하지 않아도, <b>링크 하나면 이유까지 보여요.</b>
-            <br />
-            <span className="text-muted-foreground">받는 사람도 가입할 필요가 없어요.</span>
-          </p>
+          <div className="flex flex-col gap-6 md:items-start">
+            <p className="text-body break-keep">
+              <b>“나 왜 이 금액이야?”에는 링크가 답해요.</b>
+              <br />
+              <span className="text-muted-foreground">
+                내가 있던 차수와 나눈 인원이 다 보여요. 받는 사람도 가입할 필요가 없어요.
+              </span>
+            </p>
+            <Link href={EXAMPLE} className={buttonVariants({ variant: "secondary", className: "w-full md:w-auto" })}>
+              예시 정산 보기
+            </Link>
+          </div>
         </div>
       </Block>
 
-      {/* 5. 이름 이야기 */}
+      {/* 5. 안심. 저장 방식(D3·D11)이 바뀌면 이 글도 같이 고친다 */}
+      <Block title="안심하고 쓰세요">
+        <ul className="grid md:grid-cols-3 md:gap-x-8">
+          {PROMISES.map(({ line, more }) => (
+            <li key={line} className="flex flex-col gap-1 border-b border-border py-4 break-keep">
+              <span className="text-body font-bold">{line}</span>
+              {more && <span className="text-label text-muted-foreground">{more}</span>}
+            </li>
+          ))}
+        </ul>
+      </Block>
+
+      {/* 6. 이름 이야기 */}
       <Block title="N은 누구나 될 수 있어요">
         <p className="text-body break-keep">
           오늘은 내가, 다음엔 네가.
@@ -125,13 +158,16 @@ export default function Landing() {
         </p>
       </Block>
 
-      {/* 6. 마지막 */}
+      {/* 7. 마지막 */}
       <section className="flex flex-col gap-6 border-t-2 border-foreground py-8">
-        <h2 className="text-display font-bold break-keep">
-          올해 마지막 모임,
-          <br />
-          계산은 가볍게 끝내요.
-        </h2>
+        <div className="flex flex-col gap-2 break-keep">
+          <h2 className="text-display font-bold">
+            올해 마지막 모임,
+            <br />
+            계산은 가볍게 끝내요.
+          </h2>
+          <p className="text-body text-muted-foreground">기억이 있을 때 남기면 내일이 편해요.</p>
+        </div>
         <StartLink />
       </section>
     </main>

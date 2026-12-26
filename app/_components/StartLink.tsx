@@ -23,7 +23,7 @@ export default function StartLink() {
           새 모임 시작하기
         </Link>
       ) : (
-        <span className="text-center text-label text-muted-foreground">가입도 설치도 없어요</span>
+        <span className="text-center text-label text-muted-foreground">무료예요. 가입도 설치도 없어요</span>
       )}
     </div>
   );
