@@ -12,7 +12,16 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { markSent } from "../_actions/markSent";
+import {
+  REASONS_IN_FULL_MESSAGE,
+  SHOW_BACK,
+  canShare,
+  copyText,
+  markSent,
+  shareLink,
+  shareText,
+  viewHref,
+} from "@/app/_lib/platform";
 import { num } from "../_lib/format";
 import {
   KEYS,
@@ -23,7 +32,7 @@ import {
   writeString,
   type Draft,
 } from "../_lib/localStore";
-import { copyText, fullMessage, personMessage, settleSnapshot } from "../_lib/message";
+import { fullMessage, personMessage, settleSnapshot } from "../_lib/message";
 import { DetailTable } from "./DetailTable";
 import { Amount, EmptyState, Field, LineItem, ReceiptSection } from "./parts";
 
@@ -33,7 +42,6 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
   const [open, setOpen] = useState<string[]>([]); // 내역을 펼친 사람들
 
   const link = draft.link!;
-  const url = `${window.location.origin}/s/${link.slug}`;
   const snap = readSnapshot(link.snapshot);
   const r = settleSnapshot(snap);
   const payers = [...new Set(r.transfers.map((t) => t.to))];
@@ -46,8 +54,12 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
     writeString(KEYS.accounts, JSON.stringify({ ...accounts, [payer]: value }));
   }
 
-  async function copy(key: string, text: string, who: string) {
-    if (await copyText(text)) {
+  const wholeText = async () => fullMessage(snap, await shareLink(link.slug), accounts, REASONS_IN_FULL_MESSAGE);
+
+  async function copy(key: string, makeText: () => Promise<string>, who: string) {
+    // 링크를 만들지 못해도 복사하지 못한 것으로 알린다
+    const ok = await makeText().then(copyText, () => false);
+    if (ok) {
       setCopied((c) => (c.includes(key) ? c : [...c, key]));
       toast(`${who} 복사했어요. 대화방에 붙여 넣어 주세요`);
       markSent(link.slug).catch(() => {}); // 기록이 실패해도 보내는 일은 막지 않는다
@@ -58,13 +70,12 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
 
   async function share() {
     try {
-      await navigator.share({ text: fullMessage(snap, url, accounts) });
+      await shareText(await wholeText());
       markSent(link.slug).catch(() => {});
     } catch {
       // 공유 창을 닫은 경우: 보낸 것으로 치지 않는다
     }
   }
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   function finish() {
     if (!confirm("이 정산을 끝내고 홈으로 갈까요? 링크와 지난 기록은 남아 있어요.")) return;
@@ -74,14 +85,21 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
   return (
     <div className="flex flex-1 flex-col">
       <header className="flex h-16 items-center gap-2">
-        <button
-          className="-ml-3 flex size-11 items-center justify-center rounded-card text-title outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
-          onClick={onBack}
-          aria-label="차수 다시 보기"
-        >
-          ←
-        </button>
-        <h1 className="truncate text-body font-bold">{r.title}</h1>
+        {SHOW_BACK && (
+          <button
+            className="-ml-3 flex size-11 items-center justify-center rounded-card text-title outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
+            onClick={onBack}
+            aria-label="차수 다시 보기"
+          >
+            ←
+          </button>
+        )}
+        <h1 className="min-w-0 flex-1 truncate text-body font-bold">{r.title}</h1>
+        {!SHOW_BACK && (
+          <Button variant="secondary" size="sm" onClick={onBack}>
+            차수 고치기
+          </Button>
+        )}
       </header>
 
       <div className="flex flex-1 flex-col gap-6 pt-2 pb-8">
@@ -111,7 +129,13 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => copy(key, personMessage(t, snap, url, accounts), `${t.from}에게 보낼 글을`)}
+                            onClick={() =>
+                              copy(
+                                key,
+                                async () => personMessage(t, snap, await shareLink(link.slug, t.from), accounts),
+                                `${t.from}에게 보낼 글을`,
+                              )
+                            }
                             aria-label={`${t.from}에게 보낼 글 ${done ? "다시 복사" : "복사"}`}
                           >
                             <CopyIcon className="size-4" aria-hidden />
@@ -171,14 +195,10 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
 
         <div className="flex flex-col gap-2">
           <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={() => copy("all", fullMessage(snap, url, accounts), "전체 글을")}
-            >
+            <Button variant="secondary" className="flex-1" onClick={() => copy("all", wholeText, "전체 글을")}>
               <CopyIcon aria-hidden /> {copied.includes("all") ? "전체 글 복사됨 ✓" : "전체 글 한 번에 복사"}
             </Button>
-            {canShare && (
+            {canShare() && (
               <Button variant="ghost" onClick={share}>
                 공유
               </Button>
@@ -186,7 +206,7 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
           </div>
           <a
             className="inline-flex h-11 items-center self-start text-label text-muted-foreground underline underline-offset-4"
-            href={url}
+            href={viewHref(link.slug)}
           >
             참석자가 보는 페이지 열기
           </a>
@@ -194,7 +214,7 @@ export default function Result({ draft, onBack }: { draft: Draft; onBack: () => 
       </div>
 
       {/* 아래에 붙은 핵심 버튼: 다 보냈으면 끝내고 홈으로 간다 */}
-      <div className="sticky bottom-0 -mx-4 border-t border-border bg-background px-4 py-4">
+      <div className="sticky bottom-0 -mx-4 border-t border-border bg-background px-4 pt-4 pb-[calc(1rem+var(--safe-bottom,0px))]">
         <Button className="w-full" onClick={finish}>
           이 정산 끝내기
         </Button>

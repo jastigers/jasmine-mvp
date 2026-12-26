@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SHOW_BACK } from "@/app/_lib/platform";
 import { buttonVariants } from "@/components/ui/button";
 import { IconCircle } from "../_components/Illustration";
 import { EmptyState } from "../_components/parts";
@@ -13,13 +14,15 @@ export default function History() {
 
   const header = (
     <header className="flex h-16 items-center gap-2">
-      <Link
-        href="/home"
-        className="-ml-3 flex size-11 items-center justify-center rounded-card text-title outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
-        aria-label="홈으로"
-      >
-        ←
-      </Link>
+      {SHOW_BACK && (
+        <Link
+          href="/home"
+          className="-ml-3 flex size-11 items-center justify-center rounded-card text-title outline-none focus-visible:outline-2 focus-visible:outline-foreground active:bg-muted"
+          aria-label="홈으로"
+        >
+          ←
+        </Link>
+      )}
       <h1 className="text-body font-bold">지난 기록</h1>
     </header>
   );
@@ -69,9 +72,7 @@ export default function History() {
                   <IconCircle name="receipt" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-body font-medium">{ongoing.title || "모임"}</span>
-                    <span className="text-label text-muted-foreground">
-                      진행 중 · {ongoing.members.length}명
-                    </span>
+                    <span className="text-label text-muted-foreground">진행 중 · {ongoing.members.length}명</span>
                   </span>
                   <span className="shrink-0 text-body">{ongoing.rounds.length}차</span>
                 </Link>

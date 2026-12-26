@@ -25,30 +25,32 @@ export function partsText(t: Transfer, s: Snap) {
     .join(" + ");
 }
 
-/** 한 사람에게 보낼 글 */
+/** 한 사람에게 보낼 글. url은 그 사람 금액이 바로 보이는 링크 */
 export function personMessage(t: Transfer, s: Snap, url: string, accounts: Record<string, string>) {
   const r = settleSnapshot(s);
   const lines = [
     `[${r.title} 정산] ${t.from} → ${t.to} ${num(t.amount)}원`,
     `${partsText(t, s)} (${r.label})`,
-    `내 근거 보기: ${url}?p=${encodeURIComponent(t.from)}`,
+    `내 근거 보기: ${url}`,
   ];
   const acc = accounts[t.to]?.trim();
   if (acc) lines.push(`${t.to} 계좌: ${acc}`);
   return lines.join("\n");
 }
 
-/** 모두에게 한 번에 보낼 글 */
-export function fullMessage(s: Snap, url: string, accounts: Record<string, string>) {
+/** 모두에게 한 번에 보낼 글. withReasons면 사람마다 한 줄씩 이유까지 적는다 (토스, D14) */
+export function fullMessage(s: Snap, url: string, accounts: Record<string, string>, withReasons = false) {
   const r = settleSnapshot(s);
   const payers = [...new Set(r.transfers.map((t) => t.to))];
   const lines = [`[${r.title} 정산] 보낼 금액 (${r.label})`];
   for (const payer of payers) {
-    const list = r.transfers
-      .filter((t) => t.to === payer)
-      .map((t) => `${t.from} ${num(t.amount)}`)
-      .join(" / ");
-    lines.push(`${payer}에게: ${list}`);
+    const list = r.transfers.filter((t) => t.to === payer);
+    if (withReasons) {
+      lines.push(`${payer}에게`);
+      for (const t of list) lines.push(`- ${t.from} ${num(t.amount)}원 = ${partsText(t, s)}`);
+    } else {
+      lines.push(`${payer}에게: ${list.map((t) => `${t.from} ${num(t.amount)}`).join(" / ")}`);
+    }
   }
   for (const d of r.differences) {
     if (d.amount > 0) lines.push(`(올림으로 생긴 차액 ${num(d.amount)}원은 ${d.payer}에게 갑니다)`);

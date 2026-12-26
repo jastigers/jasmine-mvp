@@ -13,6 +13,11 @@
 # testing
 /coverage
 
+# 토스 미니앱 (toss/)
+/toss/node_modules
+/toss/dist
+*.ait
+
 # next.js
 /.next/
 /out/

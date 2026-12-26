@@ -1,0 +1,5 @@
+/* 색·글자 크기·간격은 웹과 같은 파일을 쓴다 (docs/design.md) */
+@import "../../app/globals.css";
+@source "../../app/_components";
+@source "../../app/history";
+@source "../../components";

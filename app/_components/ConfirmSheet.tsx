@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { createSettlement } from "../_actions/createSettlement";
+import { createSettlement } from "@/app/_lib/platform";
 import { num } from "../_lib/format";
 import {
   KEYS,

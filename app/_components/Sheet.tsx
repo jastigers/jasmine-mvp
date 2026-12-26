@@ -5,6 +5,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import type { ReactNode } from "react";
+import { useBackToClose } from "@/app/_lib/platform";
 
 export default function Sheet({
   open,
@@ -17,11 +18,12 @@ export default function Sheet({
   title: string;
   children: ReactNode;
 }) {
+  useBackToClose(open, onClose);
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-foreground/40 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
-        <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-md flex-col gap-6 overflow-y-auto rounded-t-sheet bg-card px-6 pt-2 pb-8 text-card-foreground outline-none transition-transform duration-300 ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none">
+        <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-md flex-col gap-6 overflow-y-auto rounded-t-sheet bg-card px-6 pt-2 pb-[calc(2rem+var(--safe-bottom,0px))] text-card-foreground outline-none transition-transform duration-300 ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none">
           <div className="mx-auto h-1 w-10 shrink-0 rounded-full bg-border" aria-hidden />
           <div className="flex items-center justify-between gap-4">
             <Dialog.Title className="text-title font-bold">{title}</Dialog.Title>

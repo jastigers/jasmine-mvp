@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "types": ["node"],
+    "paths": {
+      "@/app/_lib/platform": ["./src/platform.ts"],
+      "next/link": ["./src/Link.tsx"],
+      "next/navigation": ["./src/navigation.ts"],
+      "@/*": ["../*"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "apps-in-toss.config.ts"]
+}
