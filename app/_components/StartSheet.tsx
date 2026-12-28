@@ -136,7 +136,13 @@ function StartForm({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <Field label="날짜">
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          {/* 아이폰은 날짜 칸을 자기 모양으로 그려서 화면 밖으로 넘친다. 그 모양을 꺼서 다른 칸과 맞춘다 */}
+          <Input
+            type="date"
+            className="appearance-none [&::-webkit-date-and-time-value]:text-left"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
         </Field>
         <Field label="모임 이름">
           <Input
@@ -168,7 +174,7 @@ function StartForm({
               />
             </Field>
           </div>
-          <Button type="submit" variant="ghost" disabled={isFull}>
+          <Button type="submit" variant="secondary" disabled={isFull}>
             추가
           </Button>
         </form>

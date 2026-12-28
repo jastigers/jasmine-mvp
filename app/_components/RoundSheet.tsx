@@ -193,7 +193,7 @@ function RoundForm({
               aria-invalid={!!error}
               onChange={(e) => setNewName(e.target.value)}
             />
-            <Button type="submit" variant="ghost">
+            <Button type="submit" variant="secondary">
               추가
             </Button>
           </form>
